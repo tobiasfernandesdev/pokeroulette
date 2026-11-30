@@ -8,7 +8,7 @@
 
 Roleta Kanto é uma campanha inspirada na primeira geração de Pokémon. O jogador percorre quatro rotas, recebe Pokémon e itens por sorteio, prepara uma equipe e enfrenta quatro líderes de ginásio. O código separa regras e estado do jogo (`model`), coordenação de operações (`controller`), dados e cálculos (`service`), armazenamento (`persistence`), apresentação gráfica (`view`) e pontos de entrada (`app`).
 
-A classe `br.com.roletakanto.app.Main` é o ponto de entrada padrão e abre a interface gráfica do jogo. A campanha pelo console continua disponível pela classe `br.com.roletakanto.app.MainTerminal`.
+A classe `br.com.roletakanto.app.Main` é o único ponto de entrada e abre a interface gráfica do jogo.
 
 ## 2. Requisitos e execução
 
@@ -26,22 +26,13 @@ mvn -q compile javafx:run
 
 Também é possível executar `Main.java` diretamente pela IDE, com as dependências Maven do projeto carregadas.
 
-### Executar a campanha pelo terminal
-
-```powershell
-mvn -q compile
-java -cp target/classes br.com.roletakanto.app.MainTerminal
-```
-
-O menu do console oferece iniciar uma campanha, carregar o salvamento do terminal, retomar a partida em memória ou sair. As opções são numéricas; a opção `0` volta ao menu ou encerra o programa conforme a tela atual. O salvamento do terminal fica em `saves/partida-terminal.dat`.
-
 ### Executar pelo perfil Maven da interface
 
 ```powershell
 mvn -Pprevia-menu javafx:run
 ```
 
-Esse perfil também inicia `TestePainelMenu`, a classe que cria a janela e as telas do jogo. A interface usa Swing para os painéis e JavaFX para reproduzir os fundos em vídeo. O fluxo gráfico salva perfis individuais em `saves/jogadores/`; esse armazenamento é separado do arquivo do terminal.
+Esse perfil também inicia `TestePainelMenu`, a classe que cria a janela e as telas do jogo. A interface usa Swing para os painéis e JavaFX para reproduzir os fundos em vídeo. O fluxo gráfico salva perfis individuais em `saves/jogadores/`.
 
 ### Compilar e executar os testes
 
@@ -58,20 +49,11 @@ Main
   └── TestePainelMenu
       └── FluxoEntrada / FluxoCampanha
           ├── painéis Swing e AudioJogo
-          ├── ControladorPartida (regras da campanha)
+          ├── ControladorPartida ── regras da campanha
           └── SalvamentosJogador ── saves/jogadores/
-
-MainTerminal
-  └── ControladorPartida
-          ├── CatalogoJogo ── espécies, itens, rotas e líderes
-          ├── Partida ─────── fase, rota, equipe, insígnias e batalha
-          ├── Batalha
-          │   ├── CalculadoraDano
-          │   └── SeletorAcaoIA
-          └── RepositorioPartidaArquivo ── saves/partida-terminal.dat
 ```
 
-As interfaces enviam ações aos controladores; os controladores aplicam as regras do modelo e chamam serviços ou persistência quando necessário. O modelo não depende dos componentes Swing. As duas apresentações (terminal e gráfica) usam o mesmo domínio e os mesmos controladores.
+A interface envia ações aos controladores; os controladores aplicam as regras do modelo e chamam serviços ou persistência quando necessário. O modelo não depende dos componentes Swing.
 
 ## 4. Estrutura de pastas
 
@@ -87,7 +69,7 @@ As interfaces enviam ações aos controladores; os controladores aplicam as regr
 └── src/
     ├── main/
     │   ├── java/br/com/roletakanto/
-    │   │   ├── app/               # entradas da interface gráfica e do terminal
+    │   │   ├── app/               # entrada gráfica da aplicação
     │   │   ├── controller/        # comandos da campanha e batalha
     │   │   ├── model/             # entidades, fases, resultados e regras
     │   │   │   └── item/          # efeitos concretos dos itens
@@ -117,8 +99,6 @@ As interfaces enviam ações aos controladores; os controladores aplicam as regr
 ### `br.com.roletakanto.app`
 
 - **`Main`** — entrada executável configurada no manifesto do JAR; inicia a interface gráfica por `TestePainelMenu`.
-- **`MainTerminal`** — menus e interações textuais para iniciar/retomar uma partida, girar a roleta, organizar Pokémon, usar itens, batalhar e salvar.
-- **`RoletaKantoApp`** — nome de entrada alternativo compatível, encaminhado para `Main`.
 
 ### `br.com.roletakanto.controller`
 
@@ -231,7 +211,7 @@ A campanha tem quatro pares de rota e líder, na ordem:
 3. Rota 2 — Lt. Surge.
 4. Torre Pokémon — Erika.
 
-Uma vitória concede a insígnia, restaura a equipe e abre a rota seguinte. A vitória contra Erika finaliza a campanha. A derrota encerra o progresso ativo. A equipe começa com um Pokémon inicial e duas Poções.
+Uma vitória concede a insígnia e abre a rota seguinte sem restaurar o HP ou reviver Pokémon desmaiados. A recuperação da equipe e da reserva acontece no evento opcional de descanso ou por itens. A vitória contra Erika finaliza a campanha. A derrota encerra o progresso ativo. A equipe começa com um Pokémon inicial e duas Poções.
 
 ### Roleta e eventos
 
@@ -243,7 +223,7 @@ O evento sorteado pode restaurar a equipe e a reserva (Centro), conceder uma Po�
 
 A equipe comporta três Pokémon e a reserva seis. O jogador pode reorganizar os grupos nas fases de rota e preparação; a equipe não pode ficar sem um Pokémon apto antes do combate. A mochila aceita até cinco tipos de item e respeita a capacidade definida por tipo. O consumo de uma unidade só ocorre quando o efeito do item é aplicado com sucesso.
 
-Poções recuperam 25 HP, Super Poções 50 HP, Reviver recupera metade do HP máximo de um Pokémon nocauteado, e Cura de Status remove envenenamento ou paralisia. As regras do modelo determinam em quais fases cada item pode ser utilizado.
+Poções recuperam 25 HP, Super Poções 50 HP, Reviver recupera metade do HP máximo de um Pokémon nocauteado, e Cura de Status remove envenenamento ou paralisia. Ao usar um Reviver, o jogador escolhe qual Pokémon desmaiado da equipe quer recuperar, inclusive durante uma batalha. As regras do modelo determinam em quais fases cada item pode ser utilizado.
 
 ### Batalha, golpes e status
 
@@ -255,12 +235,12 @@ Golpes de Planta e Elétricos têm 25% de chance de causar envenenamento e paral
 
 ### Persistência
 
-As duas interfaces usam serialização Java por meio de `RepositorioPartidaArquivo`, mas mantêm destinos independentes: o terminal grava em `saves/partida-terminal.dat`; o fluxo gráfico usa arquivos por perfil em `saves/jogadores/`. Os nomes de perfil são normalizados e transformados em hash para formar o caminho. A leitura valida a partida e o proprietário antes de permitir retomada. O antigo slot Swing `saves/partida.dat` é consultado somente para o mesmo dono e é arquivado antes da substituição. A gravação usa arquivo temporário e substituição atômica quando suportada pelo sistema de arquivos.
+O jogo usa serialização Java por meio de `RepositorioPartidaArquivo`, e o fluxo gráfico mantém arquivos por perfil em `saves/jogadores/`. Os nomes de perfil são normalizados e transformados em hash para formar o caminho. A leitura valida a partida e o proprietário antes de permitir retomada. O antigo slot Swing `saves/partida.dat` é consultado somente para o mesmo dono e é arquivado antes da substituição. A gravação usa arquivo temporário e substituição atômica quando suportada pelo sistema de arquivos.
 
 ## 7. Decisões de manutenção
 
-- `Main` inicia a interface gráfica; `MainTerminal` mantém a entrada para jogar pelo console.
+- `Main` é a única entrada da aplicação e inicia a interface gráfica.
 - Regras de campanha e combate ficam fora das classes de interface.
-- Mensagens `System.out` em `MainTerminal` são parte da interação do console; não são logs de depuração. Mensagens `System.err` na interface indicam recursos visuais ausentes ou falha de reprodução e permanecem como diagnóstico de erro.
+- Mensagens `System.err` na interface indicam recursos visuais ausentes ou falha de reprodução e permanecem como diagnóstico de erro.
 - O código Java mantém comentários explicativos no topo dos tipos. A documentação detalhada do fluxo e das regras está neste documento.
 - Créditos e condições de uso dos recursos visuais e sonoros permanecem nos arquivos `src/main/resources/assets/CREDITOS.md` e `CREDITOS_AUDIO.md`.

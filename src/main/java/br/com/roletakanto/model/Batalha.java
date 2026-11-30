@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Random;
 
 import br.com.roletakanto.service.CalculadoraDano;
+import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.service.SeletorAcaoIA;
 
 /** Mantém os combatentes, os usos dos golpes e a resolução de cada turno. */
@@ -155,7 +156,7 @@ public final class Batalha implements Serializable {
   }
 
   private ResultadoTurno processarItemJogador(AcaoBatalha acao, List<String> mensagens) {
-    Pokemon alvoItem = alvoDoItem(acao.idAlvo());
+    Pokemon alvoItem = alvoDoItem(acao.idAlvo(), acao.idPokemon());
 
     if (alvoItem == null) {
       return criarResultadoInvalido("Nenhum Pokémon válido para usar o item.");
@@ -459,13 +460,21 @@ public final class Batalha implements Serializable {
   }
 
   public Pokemon alvoDoItem(String idItem) {
+    return alvoDoItem(idItem, null);
+  }
+
+  public Pokemon alvoDoItem(String idItem, String idPokemon) {
     if (idItem == null || idItem.isBlank()) {
       return null;
     }
 
-    if (idItem.toLowerCase().contains("reviver")) {
-      for (Pokemon pokemon : jogador.getEquipe().listar()) {
-        if (!pokemon.estaApto()) {
+    if (idItem.equalsIgnoreCase(CatalogoJogo.ID_REVIVER)) {
+      List<Pokemon> alvos = alvosPossiveisDoItem(idItem);
+      if (idPokemon == null) {
+        return alvos.isEmpty() ? null : alvos.getFirst();
+      }
+      for (Pokemon pokemon : alvos) {
+        if (pokemon.getId().equals(idPokemon)) {
           return pokemon;
         }
       }
@@ -475,6 +484,26 @@ public final class Batalha implements Serializable {
     Pokemon atual = obterAtivoJogador();
     return (atual != null && atual.estaApto()) ? atual : null;
   }
+
+  public List<Pokemon> alvosPossiveisDoItem(String idItem) {
+    if (idItem == null || idItem.isBlank()) {
+      return List.of();
+    }
+
+    List<Pokemon> alvos = new ArrayList<>();
+    if (idItem.equalsIgnoreCase(CatalogoJogo.ID_REVIVER)) {
+      for (Pokemon pokemon : jogador.getEquipe().listar()) {
+        if (!pokemon.estaApto()) {
+          alvos.add(pokemon);
+        }
+      }
+      return List.copyOf(alvos);
+    }
+
+    Pokemon atual = obterAtivoJogador();
+    return atual != null && atual.estaApto() ? List.of(atual) : List.of();
+  }
+
   private Pokemon encontrarProximoApto(List<Pokemon> lista) {
     for (Pokemon pokemon : lista) {
       if (pokemon.estaApto()) {

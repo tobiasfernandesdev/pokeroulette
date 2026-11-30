@@ -81,6 +81,28 @@ class TesteFluxoControladorPartida {
   }
 
   @Test
+  void devePreservarHpEQuedasAoVencerUmGinasio() {
+    var partida = controlador.getPartida();
+    var equipe = partida.getJogador().getEquipe();
+    Pokemon ferido = equipe.obter(0);
+    Pokemon desmaiado = catalogo.carregarEspecies().values().stream()
+        .skip(1)
+        .findFirst()
+        .orElseThrow()
+        .criarInstancia();
+    assertTrue(equipe.adicionar(desmaiado));
+    ferido.receberDano(20);
+    desmaiado.receberDano(desmaiado.getHpMaximo());
+
+    controlador.confirmarBatalha();
+    partida.concluirVitoriaDeGinasio();
+
+    assertEquals(ferido.getHpMaximo() - 20, ferido.getHpAtual());
+    assertEquals(0, desmaiado.getHpAtual());
+    assertEquals(1, partida.getIndiceRotaAtual());
+  }
+
+  @Test
   void deveSalvarEContinuarPartidaComEstadoPreservado() {
     controlador.navegarParaFase(FasePartida.ORGANIZACAO);
     controlador.salvarPartida();

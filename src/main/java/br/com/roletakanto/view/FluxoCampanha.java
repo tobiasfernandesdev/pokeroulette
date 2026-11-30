@@ -251,7 +251,9 @@ final class FluxoCampanha {
 
   private void abrirMochilaBatalha() {
     audio.efeito(AudioJogo.Efeito.ABRIR);
-    mochila.abrir(controlador.getPartida(), (id, alvo) -> batalha.usarItem(id), this::retornarAoCombate);
+    mochila.abrir(controlador.getPartida(),
+        (id, alvo) -> batalha.usarItem(id, alvo == null ? null : alvo.getId()),
+        this::retornarAoCombate);
     navegador.mostrar("mochila");
   }
 

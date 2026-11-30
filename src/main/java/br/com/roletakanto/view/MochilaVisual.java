@@ -196,11 +196,21 @@ final class MochilaVisual extends JPanel {
       for (Pokemon pokemon : alvosPossiveis(id)) {
         alvos.addItem(pokemon);
       }
-      alvos.setEnabled(fase == FasePartida.ROTA && alvos.getItemCount() > 0);
+      boolean escolherDuranteBatalha = fase == FasePartida.BATALHA
+          && CatalogoJogo.ID_REVIVER.equals(id);
+      alvos.setEnabled((fase == FasePartida.ROTA || escolherDuranteBatalha)
+          && alvos.getItemCount() > 0);
     }
-    String contexto = alvoRota ? "Alvo: roleta da área atual."
-        : fase == FasePartida.BATALHA ? "Em batalha, o alvo é definido pelo combate."
-        : "Na rota, escolha um Pokémon da equipe.";
+    String contexto;
+    if (alvoRota) {
+      contexto = "Alvo: roleta da área atual.";
+    } else if (fase == FasePartida.BATALHA && CatalogoJogo.ID_REVIVER.equals(id)) {
+      contexto = "Em batalha, escolha um Pokémon desmaiado.";
+    } else if (fase == FasePartida.BATALHA) {
+      contexto = "Em batalha, o alvo é definido pelo combate.";
+    } else {
+      contexto = "Na rota, escolha um Pokémon da equipe.";
+    }
     if (!permitido) {
       contexto += "\nUso indisponível nesta fase.";
     } else if (!alvoRota && alvos.getItemCount() == 0) {
@@ -213,8 +223,13 @@ final class MochilaVisual extends JPanel {
 
   private List<Pokemon> alvosPossiveis(String id) {
     if (fase == FasePartida.BATALHA) {
-      Pokemon alvo = partida.getBatalhaAtual().alvoDoItem(id);
-      return alvo != null && servePara(id, alvo) ? List.of(alvo) : List.of();
+      List<Pokemon> possiveis = new ArrayList<>();
+      for (Pokemon pokemon : partida.getBatalhaAtual().alvosPossiveisDoItem(id)) {
+        if (servePara(id, pokemon)) {
+          possiveis.add(pokemon);
+        }
+      }
+      return possiveis;
     }
     List<Pokemon> possiveis = new ArrayList<>();
     for (Pokemon pokemon : partida.getJogador().getEquipe().listar()) {

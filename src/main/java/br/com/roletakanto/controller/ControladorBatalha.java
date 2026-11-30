@@ -40,11 +40,15 @@ public final class ControladorBatalha {
   }
 
   public ResultadoTurno usarItem(String idItem) {
+    return usarItem(idItem, null);
+  }
+
+  public ResultadoTurno usarItem(String idItem, String idPokemon) {
     if (!batalhaAtiva()) {
       throw new IllegalStateException("Inicie uma partida antes de usar um item.");
     }
     Batalha batalha = partida.getBatalhaAtual();
-    ResultadoTurno resultado = batalha.executarAcao(AcaoBatalha.item(idItem));
+    ResultadoTurno resultado = batalha.executarAcao(AcaoBatalha.item(idItem, idPokemon));
     verificarFimDeBatalha(resultado);
     return resultado;
   }

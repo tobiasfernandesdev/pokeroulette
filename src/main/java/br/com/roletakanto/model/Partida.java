@@ -152,7 +152,6 @@ public final class Partida implements Serializable {
       insignias.add(insignia);
     }
 
-    jogador.restaurarEquipeNoCentro();
     batalhaAtual = null;
 
     if (indiceRota + 1 < rotas.size()) {
