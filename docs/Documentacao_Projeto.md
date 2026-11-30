@@ -2,45 +2,46 @@
 ## Documentação técnica do projeto
 
 **Edição:** 30 de novembro de 2026  
-**Tecnologias:** Java 25+, Maven, JUnit 4/5, Swing e JavaFX (prévia gráfica)
+**Tecnologias:** Java 25+, Maven, JUnit 4/5, Swing e JavaFX
 
 ## 1. Visão geral
 
-Roleta Kanto é uma campanha inspirada na primeira geração de Pokémon. O jogador percorre quatro rotas, recebe Pokémon e itens por sorteio, prepara uma equipe e enfrenta quatro líderes de ginásio. O código separa regras e estado do jogo (`model`), coordenação de operações (`controller`), dados e cálculos (`service`), armazenamento (`persistence`), apresentação gráfica opcional (`view`) e execução pelo console (`app`).
+Roleta Kanto é uma campanha inspirada na primeira geração de Pokémon. O jogador percorre quatro rotas, recebe Pokémon e itens por sorteio, prepara uma equipe e enfrenta quatro líderes de ginásio. O código separa regras e estado do jogo (`model`), coordenação de operações (`controller`), dados e cálculos (`service`), armazenamento (`persistence`), apresentação gráfica (`view`) e pontos de entrada (`app`).
 
-A classe `br.com.roletakanto.app.Main` é o ponto de entrada padrão e encaminha a execução para `MainTerminal`. A campanha principal funciona no console, sem abrir uma janela nem exigir JavaFX em tempo de execução. A prévia Swing/JavaFX continua disponível separadamente para experimentar a interface.
+A classe `br.com.roletakanto.app.Main` é o ponto de entrada padrão e abre a interface gráfica do jogo. A campanha pelo console continua disponível pela classe `br.com.roletakanto.app.MainTerminal`.
 
 ## 2. Requisitos e execução
 
 - JDK 25 ou superior.
 - Maven 3.9 ou superior, instalado ou integrado à IDE.
-- A primeira execução Maven pode baixar dependências. Para a campanha pelo terminal, o jogo não precisa de conexão à internet depois da compilação.
+- A primeira execução Maven pode baixar dependências. Depois da compilação, a execução local não precisa de conexão à internet.
 
-### Executar a campanha pelo `Main`
+### Executar a interface gráfica pela `Main`
 
 Na raiz do repositório:
 
 ```powershell
-mvn -q package
-java -jar target/roleta-kanto-1.0.0.jar
+mvn -q compile javafx:run
 ```
 
-Também é possível compilar e chamar a classe diretamente:
+Também é possível executar `Main.java` diretamente pela IDE, com as dependências Maven do projeto carregadas.
+
+### Executar a campanha pelo terminal
 
 ```powershell
 mvn -q compile
-java -cp target/classes br.com.roletakanto.app.Main
+java -cp target/classes br.com.roletakanto.app.MainTerminal
 ```
 
 O menu do console oferece iniciar uma campanha, carregar o salvamento do terminal, retomar a partida em memória ou sair. As opções são numéricas; a opção `0` volta ao menu ou encerra o programa conforme a tela atual. O salvamento do terminal fica em `saves/partida-terminal.dat`.
 
-### Abrir a prévia gráfica
+### Executar pelo perfil Maven da interface
 
 ```powershell
 mvn -Pprevia-menu javafx:run
 ```
 
-Esse perfil inicia `TestePainelMenu`, que demonstra a identificação do candidato, o menu, a escolha do Pokémon inicial, as rotas, os eventos e os ginásios. Essa prévia usa Swing para os painéis e JavaFX para reproduzir os fundos em vídeo. O fluxo gráfico salva perfis individuais em `saves/jogadores/`; esse armazenamento é separado do arquivo do terminal.
+Esse perfil também inicia `TestePainelMenu`, a classe que cria a janela e as telas do jogo. A interface usa Swing para os painéis e JavaFX para reproduzir os fundos em vídeo. O fluxo gráfico salva perfis individuais em `saves/jogadores/`; esse armazenamento é separado do arquivo do terminal.
 
 ### Compilar e executar os testes
 
@@ -48,29 +49,29 @@ Esse perfil inicia `TestePainelMenu`, que demonstra a identificação do candida
 mvn clean test
 ```
 
-O Surefire executa os testes JUnit 4/5 do modelo, controladores, regras de campanha, persistência, recursos e interface. Os testes gráficos constroem os componentes Swing sem exigir que a campanha de console abra uma janela.
+O Surefire executa os testes JUnit 4/5 do modelo, controladores, regras de campanha, persistência, recursos e interface. Os testes gráficos constroem componentes Swing sem precisar abrir a janela do jogo.
 
 ## 3. Arquitetura e fluxo de execução
 
 ```text
 Main
-  └── MainTerminal
-      └── ControladorPartida
+  └── TestePainelMenu
+      └── FluxoEntrada / FluxoCampanha
+          ├── painéis Swing e AudioJogo
+          ├── ControladorPartida (regras da campanha)
+          └── SalvamentosJogador ── saves/jogadores/
+
+MainTerminal
+  └── ControladorPartida
           ├── CatalogoJogo ── espécies, itens, rotas e líderes
           ├── Partida ─────── fase, rota, equipe, insígnias e batalha
           ├── Batalha
           │   ├── CalculadoraDano
           │   └── SeletorAcaoIA
           └── RepositorioPartidaArquivo ── saves/partida-terminal.dat
-
-TestePainelMenu
-  └── FluxoEntrada / FluxoCampanha
-      ├── painéis Swing e AudioJogo
-      ├── ControladorPartida (mesmas regras da campanha)
-      └── SalvamentosJogador ── saves/jogadores/
 ```
 
-As interfaces enviam ações aos controladores; os controladores aplicam as regras do modelo e chamam serviços ou persistência quando necessário. O modelo não depende dos componentes Swing. As duas apresentações (terminal e prévia gráfica) usam o mesmo domínio e os mesmos controladores.
+As interfaces enviam ações aos controladores; os controladores aplicam as regras do modelo e chamam serviços ou persistência quando necessário. O modelo não depende dos componentes Swing. As duas apresentações (terminal e gráfica) usam o mesmo domínio e os mesmos controladores.
 
 ## 4. Estrutura de pastas
 
@@ -86,14 +87,14 @@ As interfaces enviam ações aos controladores; os controladores aplicam as regr
 └── src/
     ├── main/
     │   ├── java/br/com/roletakanto/
-    │   │   ├── app/               # entradas do terminal e da prévia
+    │   │   ├── app/               # entradas da interface gráfica e do terminal
     │   │   ├── controller/        # comandos da campanha e batalha
     │   │   ├── model/             # entidades, fases, resultados e regras
     │   │   │   └── item/          # efeitos concretos dos itens
     │   │   ├── persistence/       # leitura e gravação de campanhas
     │   │   ├── service/           # catálogo, dano e IA
     │   │   ├── util/              # validação e formatação
-    │   │   └── view/              # interface Swing/JavaFX da prévia
+    │   │   └── view/              # interface Swing/JavaFX do jogo
     │   └── resources/assets/
     │       ├── audio/music/       # músicas locais em WAV
     │       ├── audio/sfx/         # efeitos locais em WAV
@@ -109,13 +110,13 @@ As interfaces enviam ações aos controladores; os controladores aplicam as regr
         └── view/                  # testes de fluxo e recursos gráficos
 ```
 
-`src/main/java` contém as classes Java de produção. `src/main/resources` mantém imagens, vídeos e sons no classpath. `src/test/java` contém os testes automatizados. `target/` é produzido pelo Maven e não faz parte do código-fonte. `saves/` é criado em tempo de execução. A configuração Maven define Java 25 e separa os artefatos do perfil `previa-menu`.
+`src/main/java` contém as classes Java de produção. `src/main/resources` mantém imagens, vídeos e sons no classpath. `src/test/java` contém os testes automatizados. `target/` é produzido pelo Maven e não faz parte do código-fonte. `saves/` é criado em tempo de execução. A configuração Maven define Java 25 e oferece um perfil alternativo de execução da interface.
 
 ## 5. Classes e responsabilidades
 
 ### `br.com.roletakanto.app`
 
-- **`Main`** — entrada executável configurada no manifesto do JAR; delega para a campanha de console.
+- **`Main`** — entrada executável configurada no manifesto do JAR; inicia a interface gráfica por `TestePainelMenu`.
 - **`MainTerminal`** — menus e interações textuais para iniciar/retomar uma partida, girar a roleta, organizar Pokémon, usar itens, batalhar e salvar.
 - **`RoletaKantoApp`** — nome de entrada alternativo compatível, encaminhado para `Main`.
 
@@ -185,7 +186,7 @@ As interfaces enviam ações aos controladores; os controladores aplicam as regr
 
 ### `br.com.roletakanto.view`
 
-- **`AudioJogo`** — músicas e efeitos WAV para a prévia gráfica, executados fora da thread Swing; os enums internos `Trilha` e `Efeito` catalogam os recursos.
+- **`AudioJogo`** — músicas e efeitos WAV para a interface gráfica, executados fora da thread Swing; os enums internos `Trilha` e `Efeito` catalogam os recursos.
 - **`CartaoPokemon`** — cartão visual comum de equipe, reserva e batalha.
 - **`CenarioPixel`** — definição de cenários pixelados da arena.
 - **`DesenhadorRoleta`** — desenha setores e anima o prêmio escolhido.
@@ -199,12 +200,12 @@ As interfaces enviam ações aos controladores; os controladores aplicam as regr
 - **`PainelEquipe`** — organiza equipe ativa, reserva e Pokémon inicial do combate.
 - **`PainelEvento`** — apresenta a escolha do evento opcional da rota.
 - **`PainelInicial`** — exibe as opções de Pokémon inicial e suas características.
-- **`PainelLogin`** — coleta o nome do candidato para a prévia gráfica; não implementa autenticação.
+- **`PainelLogin`** — coleta o nome do candidato para a interface gráfica; não implementa autenticação.
 - **`PainelMenu`** — mostra as opções principais e controles de áudio.
 - **`PainelResultado`** — apresenta vitória/derrota e insígnias antes de prosseguir.
 - **`PainelRota`** — mostra roleta, equipe, mochila, líder, eventos e navegação da rota.
 - **`RetratoLider`** — compõe o retrato e o cenário do líder.
-- **`TestePainelMenu`** — inicializa a janela e as telas usadas pela prévia visual executável.
+- **`TestePainelMenu`** — inicializa a janela e os painéis da interface gráfica.
 - **`VisualPokemon`** — carrega sprites e ícones locais para a interface.
 
 ### Testes em `src/test/java`
@@ -258,8 +259,8 @@ As duas interfaces usam serialização Java por meio de `RepositorioPartidaArqui
 
 ## 7. Decisões de manutenção
 
-- `Main` é deliberadamente a entrada do terminal; `TestePainelMenu` é a entrada da demonstração gráfica.
+- `Main` inicia a interface gráfica; `MainTerminal` mantém a entrada para jogar pelo console.
 - Regras de campanha e combate ficam fora das classes de interface.
-- Mensagens `System.out` em `MainTerminal` são parte da interação do console; não são logs de depuração. Mensagens `System.err` na prévia indicam recursos visuais ausentes ou falha de reprodução e permanecem como diagnóstico de erro.
+- Mensagens `System.out` em `MainTerminal` são parte da interação do console; não são logs de depuração. Mensagens `System.err` na interface indicam recursos visuais ausentes ou falha de reprodução e permanecem como diagnóstico de erro.
 - O código Java mantém comentários explicativos no topo dos tipos. A documentação detalhada do fluxo e das regras está neste documento.
 - Créditos e condições de uso dos recursos visuais e sonoros permanecem nos arquivos `src/main/resources/assets/CREDITOS.md` e `CREDITOS_AUDIO.md`.

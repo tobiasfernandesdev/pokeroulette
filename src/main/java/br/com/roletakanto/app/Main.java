@@ -1,10 +1,12 @@
 package br.com.roletakanto.app;
 
-/** Inicia a campanha jogável no terminal. */
+import br.com.roletakanto.view.TestePainelMenu;
+
+/** Inicia a interface gráfica do jogo. */
 public final class Main {
   private Main() {}
 
   public static void main(String[] args) {
-    MainTerminal.main(args);
+    TestePainelMenu.main(args);
   }
 }
