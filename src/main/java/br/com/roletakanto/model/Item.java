@@ -2,7 +2,6 @@ package br.com.roletakanto.model;
 
 import java.io.Serializable;
 
-/** Contrato polimórfico para itens do jogo. */
 public abstract class Item implements Serializable {
   private final String id, nome;
   private final int limitePilha;

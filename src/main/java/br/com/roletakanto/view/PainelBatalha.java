@@ -29,11 +29,11 @@ import br.com.roletakanto.model.ResultadoBatalha;
 import br.com.roletakanto.model.ResultadoTurno;
 import br.com.roletakanto.service.CatalogoJogo;
 
-/** Apresenta o estado de qualquer ginásio. Cada botão envia uma ação ao controlador. */
 public final class PainelBatalha extends JPanel {
   private static final long serialVersionUID = 1L;
   private final VisualPokemon visuais = new VisualPokemon();
   private final JLabel titulo = EstiloJogo.faixa("GINÁSIO", 22);
+  private final JLabel indicadorTurno = EstiloJogo.faixa("TURNO —", 15);
   private final CartaoPokemon jogador = new CartaoPokemon(visuais, 56);
   private final CartaoPokemon adversario = new CartaoPokemon(visuais, 56);
   private final Arena arena = new Arena();
@@ -56,7 +56,11 @@ public final class PainelBatalha extends JPanel {
     super(new BorderLayout(12, 12));
     setBackground(EstiloJogo.LAVANDA);
     setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-    add(titulo, BorderLayout.NORTH);
+    JPanel cabecalho = new JPanel(new BorderLayout(0, 6));
+    cabecalho.setOpaque(false);
+    cabecalho.add(titulo, BorderLayout.NORTH);
+    cabecalho.add(indicadorTurno, BorderLayout.SOUTH);
+    add(cabecalho, BorderLayout.NORTH);
 
     JPanel palco = EstiloJogo.painel();
     JPanel duplas = new JPanel(new GridLayout(1, 2, 10, 0));
@@ -127,7 +131,9 @@ public final class PainelBatalha extends JPanel {
       titulo.setIcon(visuais.carregarLider(lider.getId(), 40, 40));
       arena.cenario = CenarioPixel.doLider(lider.getId());
       mensagens.setText("");
-      adicionarMensagem(lider.getNome() + " aceitou o desafio!");
+      int numero = batalha.getNumeroTurno();
+      adicionarMensagem(numero == 1 ? lider.getNome() + " aceitou o desafio!"
+          : "Batalha retomada no turno " + numero + ".");
     }
     this.batalha = batalha;
     atualizarStatus();
@@ -141,6 +147,7 @@ public final class PainelBatalha extends JPanel {
     arena.mostrar(ativo, oponente);
 
     boolean podeAgir = podeAgir();
+    atualizarIndicador();
     golpes.removeAll();
     if (ativo != null) {
       for (Golpe golpe : ativo.getEspecie().getGolpes()) {
@@ -161,6 +168,24 @@ public final class PainelBatalha extends JPanel {
     golpes.repaint();
     mochila.setEnabled(podeAgir && !itensDisponiveis().isEmpty());
     trocar.setEnabled(podeAgir && !trocasDisponiveis().isEmpty());
+  }
+
+  private void atualizarIndicador() {
+    if (batalha == null) {
+      indicadorTurno.setText("TURNO —");
+      return;
+    }
+    String estado;
+    if (batalha.verificarResultado() != ResultadoBatalha.EM_ANDAMENTO) {
+      estado = "BATALHA ENCERRADA";
+    } else if (bloqueado) {
+      estado = "RESOLVENDO AS AÇÕES";
+    } else {
+      String nome = partida == null ? "JOGADOR" : partida.getJogador().getNome();
+      estado = "VEZ DE " + nome;
+    }
+    indicadorTurno.setBackground(bloqueado ? EstiloJogo.LILAS_CLARO : EstiloJogo.AMARELO);
+    indicadorTurno.setText("TURNO " + batalha.getNumeroTurno() + "   |   " + estado);
   }
 
   public void adicionarMensagem(String mensagem) {
@@ -213,14 +238,18 @@ public final class PainelBatalha extends JPanel {
     try {
       Pokemon aliado = batalha.obterAtivoJogador();
       Pokemon rival = batalha.getAtivoLider();
-      int hpAliado = aliado.getHpAtual();
-      int hpRival = rival.getHpAtual();
+      int hpAliado = aliado == null ? 0 : aliado.getHpAtual();
+      int hpRival = rival == null ? 0 : rival.getHpAtual();
+      int numeroTurno = batalha.getNumeroTurno();
       ResultadoTurno turno = acao.get();
+      if (batalha.getNumeroTurno() != numeroTurno || turno.resultado() != ResultadoBatalha.EM_ANDAMENTO) {
+        adicionarMensagem("Turno " + numeroTurno);
+      }
       turno.mensagens().forEach(this::adicionarMensagem);
-      if (rival.getHpAtual() < hpRival) {
+      if (rival != null && rival.getHpAtual() < hpRival) {
         audio.efeito(AudioJogo.Efeito.ATAQUE);
       }
-      if (aliado.getHpAtual() < hpAliado) {
+      if (aliado != null && aliado.getHpAtual() < hpAliado) {
         audio.efeito(AudioJogo.Efeito.DANO);
       }
       if ((hpAliado > 0 && !aliado.estaApto()) || (hpRival > 0 && !rival.estaApto())) {
@@ -274,7 +303,6 @@ public final class PainelBatalha extends JPanel {
       grafico.fillOval(x - plataforma / 2, y - tamanho / 10, plataforma, tamanho / 5);
       grafico.setColor(EstiloJogo.LILAS_CLARO);
       grafico.fillOval(x - plataforma / 2, y - tamanho / 10, plataforma, tamanho / 7);
-      // Agrupar em múltiplos de 8 limita o número de tamanhos guardados durante o redimensionamento.
       int lado = Math.max(8, tamanho / 8 * 8);
       ImageIcon imagem = visuais.carregarIcone(pokemon.getEspecie().getId(), lado, lado);
       if (imagem != null) {

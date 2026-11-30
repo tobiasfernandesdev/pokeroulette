@@ -36,7 +36,6 @@ class TesteCenariosBatalha {
     ControladorBatalha cb = new ControladorBatalha();
 
     cp.novaPartida(idInicial);
-    // Adiciona um segundo Pokémon apto para garantir o cenário de troca
     cp.getPartida()
         .getJogador()
         .getEquipe()

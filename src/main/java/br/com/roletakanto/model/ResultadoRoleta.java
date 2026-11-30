@@ -2,7 +2,6 @@ package br.com.roletakanto.model;
 
 import java.io.Serializable;
 
-/** Resultado de um giro pronto para ser aplicado pelo controlador. */
 public record ResultadoRoleta(TipoResultadoRoleta tipo, String idConteudo, String mensagem)
     implements Serializable {
   public static ResultadoRoleta pokemon(String id) {

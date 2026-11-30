@@ -3,7 +3,6 @@ package br.com.roletakanto.model;
 import java.io.Serializable;
 import java.util.*;
 
-/** Define um líder e sua equipe de referência. */
 public final class LiderGinasio implements Serializable {
   private final String id, nome;
   private final List<EspeciePokemon> equipe;

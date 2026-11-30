@@ -1,14 +1,22 @@
 package br.com.roletakanto.app;
 
-import javax.swing.SwingUtilities;
+import java.awt.GraphicsEnvironment;
+import java.util.Arrays;
 
-import br.com.roletakanto.view.JanelaInicial;
+import br.com.roletakanto.view.TestePainelMenu;
 
-/** Ponto de entrada portátil do aplicativo Roleta Kanto. */
 public final class Main {
   private Main() {}
 
   public static void main(String[] args) {
-    SwingUtilities.invokeLater(() -> new JanelaInicial().mostrar());
+    if (Arrays.asList(args).contains("--terminal") || GraphicsEnvironment.isHeadless()) {
+      MainTerminal.main(args);
+    } else if (Main.class.getResource("/javafx/embed/swing/JFXPanel.class") == null
+        && ModuleLayer.boot().findModule("javafx.swing").isEmpty()) {
+      System.out.println("Para abrir a edição Swing com vídeo, use mvn -Pprevia-menu javafx:run.");
+      MainTerminal.main(args);
+    } else {
+      TestePainelMenu.main(args);
+    }
   }
 }

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 
-/** Sorteia segmentos conforme seus pesos. */
 public final class Roleta implements Serializable {
   private final List<SegmentoRoleta> segmentos;
   private final Random random;

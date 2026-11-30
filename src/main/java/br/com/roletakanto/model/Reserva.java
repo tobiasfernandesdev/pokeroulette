@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Armazena até oito Pokémon fora da equipe. */
 public final class Reserva implements Serializable {
   private static final int CAPACIDADE = 6;
   private final List<Pokemon> membros = new ArrayList<>();

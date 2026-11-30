@@ -2,7 +2,6 @@ package br.com.roletakanto.model;
 
 import java.io.Serializable;
 
-/** Agrupa equipe, reserva e mochila do jogador. */
 public final class Jogador implements Serializable {
   private final String nome;
   private final Equipe equipe;

@@ -17,7 +17,6 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 
-/** Paleta e acabamentos compartilhados pelas telas Swing do jogo. */
 final class EstiloJogo {
   static final Color LAVANDA = new Color(0xCA, 0xA6, 0xED);
   static final Color LILAS_CLARO = new Color(0xE0, 0xD8, 0xFA);
@@ -105,7 +104,6 @@ final class EstiloJogo {
     return botao;
   }
 
-  /** Acabamento dos controles de entrada e dos cartões selecionáveis. */
   static void personalizarEntrada(AbstractButton botao, boolean principal, int largura, int altura) {
     Color normal = principal ? AMARELO : LILAS_CLARO;
     Color destaque = principal ? ROSA : LAVANDA;

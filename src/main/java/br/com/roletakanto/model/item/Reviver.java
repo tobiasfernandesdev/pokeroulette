@@ -4,7 +4,6 @@ import br.com.roletakanto.model.ContextoUsoItem;
 import br.com.roletakanto.model.Item;
 import br.com.roletakanto.model.ResultadoUsoItem;
 
-/** Revive um Pokemon nocauteado com metade do HP maximo. */
 public final class Reviver extends Item {
   public Reviver(String id, String nome) {
     super(id, nome);

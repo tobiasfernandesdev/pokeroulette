@@ -82,6 +82,7 @@
                                 <include>br/com/roletakanto/model/**/*.java</include>
                                 <include>br/com/roletakanto/controller/**/*.java</include>
                                 <include>br/com/roletakanto/service/**/*.java</include>
+                                <include>br/com/roletakanto/app/**/*.java</include>
                             </includes>
                             <implicit>class</implicit>
                         </configuration>
@@ -91,7 +92,7 @@
                         <artifactId>javafx-maven-plugin</artifactId>
                         <version>0.0.8</version>
                         <configuration>
-                            <mainClass>br.com.roletakanto.view.TestePainelMenu</mainClass>
+                            <mainClass>br.com.roletakanto.app.Main</mainClass>
                             <!-- A prévia usa o mesmo JDK que executa o Maven. -->
                             <executable>${java.home}/bin/java</executable>
                             <options>

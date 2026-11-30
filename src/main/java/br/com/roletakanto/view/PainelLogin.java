@@ -15,7 +15,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
-/** Identifica o candidato antes de abrir o menu, sem autenticação. */
 public final class PainelLogin extends JPanel {
   private static final long serialVersionUID = 1L;
 

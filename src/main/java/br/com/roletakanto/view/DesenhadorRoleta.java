@@ -19,7 +19,6 @@ import br.com.roletakanto.model.ResultadoRoleta;
 import br.com.roletakanto.model.SegmentoRoleta;
 import br.com.roletakanto.model.TipoResultadoRoleta;
 
-/** Desenha os setores ponderados e mantém o ponteiro fixo durante a animação. */
 public final class DesenhadorRoleta extends JComponent {
   private static final long serialVersionUID = 1L;
   private static final Color[] CORES_SETORES = {
@@ -52,7 +51,6 @@ public final class DesenhadorRoleta extends JComponent {
 
   public void definirSegmentos(List<SegmentoRoleta> segmentos) {
     this.segmentos = segmentos == null ? List.of() : List.copyOf(segmentos);
-    // Buscamos as imagens uma vez; durante o giro só desenhamos o que já está na memória.
     imagens = this.segmentos.stream()
         .map(segmento -> visuais.carregarPremio(segmento.tipo(), segmento.idConteudo(), 28))
         .toList();
@@ -78,7 +76,6 @@ public final class DesenhadorRoleta extends JComponent {
     repaint();
   }
 
-  /** Calcula um destino cujo setor sorteado termina centralizado sob o ponteiro. */
   public double calcularAnguloDestino(ResultadoRoleta sorteado, int voltas) {
     if (sorteado == null || segmentos.isEmpty()) {
       return angulo + Math.max(1, voltas) * 360.0;
@@ -150,7 +147,6 @@ public final class DesenhadorRoleta extends JComponent {
       inicioAcumulado += abertura;
     }
 
-    // Com todos os setores prontos, nenhum deles cobre a imagem do vizinho.
     inicioAcumulado = 0;
     for (int indice = 0; indice < segmentos.size(); indice++) {
       SegmentoRoleta segmento = segmentos.get(indice);
@@ -182,7 +178,6 @@ public final class DesenhadorRoleta extends JComponent {
     int raio = (int) (diametro * 0.34);
     int textoX = centroX + (int) Math.round(Math.cos(radianos) * raio);
     int textoY = centroY - (int) Math.round(Math.sin(radianos) * raio);
-    // Em setores apertados, priorizamos o nome. O prêmio também aparece ampliado no topo.
     double espaco = 2 * raio * Math.sin(Math.toRadians(abertura / 2));
     if (icone != null && diametro >= 320 && espaco >= 48) {
       desenho.drawImage(icone.getImage(), textoX - icone.getIconWidth() / 2,

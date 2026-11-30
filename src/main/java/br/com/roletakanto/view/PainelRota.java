@@ -36,7 +36,6 @@ import br.com.roletakanto.model.ResultadoRoleta;
 import br.com.roletakanto.model.Rota;
 import br.com.roletakanto.model.FasePartida;
 
-/** Tela da rota com equipe, roleta, líder, mochila e navegação da campanha. */
 public final class PainelRota extends JPanel {
   private static final long serialVersionUID = 1L;
   private static final int DURACAO_GIRO_MS = 2800;
@@ -96,7 +95,6 @@ public final class PainelRota extends JPanel {
     configurarEventos();
   }
 
-  /** Conecta o painel ao estado real da partida sem copiar regras para o Swing. */
   public void conectar(ControladorPartida controlador) {
     this.controlador = controlador;
     if (controlador == null || controlador.getPartida() == null) {
@@ -107,7 +105,6 @@ public final class PainelRota extends JPanel {
     apresentar(controlador.getPartida());
   }
 
-  /** Ações opcionais para quando as telas vizinhas forem ligadas ao navegador. */
   public void definirAcoes(Runnable abrirEquipe, Runnable abrirMochila, Runnable avancar) {
     aoAbrirEquipe = abrirEquipe == null ? () -> {} : abrirEquipe;
     aoAbrirMochila = abrirMochila == null ? () -> {} : abrirMochila;
@@ -469,7 +466,6 @@ public final class PainelRota extends JPanel {
         linha.setBorder(EstiloJogo.bordaComMargem(EstiloJogo.ROXO, EstiloJogo.LAVANDA, 5));
         linha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         linha.setAlignmentX(Component.LEFT_ALIGNMENT);
-        // A imagem acompanha o nome: mesmo sem um arquivo, o item continua legível.
         ImageIcon icone = visuais.carregarItem(pilha.getItem().getId(), 24, 24);
         if (icone != null) {
           JLabel imagem = new JLabel(icone);

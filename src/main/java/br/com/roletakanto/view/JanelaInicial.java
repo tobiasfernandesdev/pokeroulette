@@ -10,7 +10,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-/** Janela temporária para confirmar que o projeto abre em qualquer IDE Java. */
 public final class JanelaInicial {
   private final JFrame janela;
 

@@ -28,7 +28,6 @@ import br.com.roletakanto.service.CalculadoraDano;
 import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.service.SeletorAcaoIA;
 
-/** Coordena os comandos da partida e aplica os resultados da roleta. */
 public final class ControladorPartida {
   private final CatalogoJogo catalogo;
   private final RepositorioPartida repositorio;
@@ -64,12 +63,10 @@ public final class ControladorPartida {
             .collect(Collectors.toUnmodifiableMap(Item::getId, item -> item));
   }
 
-  /** Cria uma campanha e coloca o Pokemon inicial na equipe do jogador. */
   public void novaPartida(String idInicial) {
     novaPartida(idInicial, "Jogador");
   }
 
-  /** Cria uma campanha associada ao nome informado na tela de identificação. */
   public void novaPartida(String idInicial, String nomeJogador) {
     if (nomeJogador == null || nomeJogador.isBlank()) {
       throw new IllegalArgumentException("O nome do jogador é obrigatório.");
@@ -97,18 +94,10 @@ public final class ControladorPartida {
     return partida;
   }
 
-  /**
-   * Consome um giro da rota atual e aplica seu resultado. A mensagem retornada
-   * pode ser exibida diretamente no terminal ou na interface Swing.
-   */
   public String girarRoleta() {
     return girarRoletaComResultado().mensagem();
   }
 
-  /**
-   * Executa um único sorteio e preserva o resultado usado pela animação da tela.
-   * O método textual acima continua disponível para os clientes existentes.
-   */
   public ResultadoGiro girarRoletaComResultado() {
     if (partida == null) {
       return ResultadoGiro.falha("Inicie uma partida antes de girar a roleta.");
@@ -241,7 +230,6 @@ public final class ControladorPartida {
     return "Equipe, reserva e mochila cheias. " + nomePokemon + " nao foi recebido.";
   }
 
-  /** Usa uma Pokebola Dourada para conceder um giro, ate o limite de tres. */
   public String usarGiroBonus() {
     if (partida == null) {
       return "Inicie uma partida antes de usar a Pokebola Dourada.";
@@ -267,7 +255,6 @@ public final class ControladorPartida {
     return resultado.mensagem() + " Giros restantes: " + partida.getRotaAtual().getGirosRestantes();
   }
 
-  /** Usa um item na rota com o alvo escolhido na equipe, ou a rota para o giro bônus. */
   public ResultadoUsoItem usarItemNaRota(String idItem, Pokemon alvo) {
     if (partida == null || partida.getFase() != FasePartida.ROTA) {
       return new ResultadoUsoItem(false, "Abra a mochila dentro de uma rota.");

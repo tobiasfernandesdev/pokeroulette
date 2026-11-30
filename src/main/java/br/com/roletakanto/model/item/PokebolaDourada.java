@@ -5,7 +5,6 @@ import br.com.roletakanto.model.FasePartida;
 import br.com.roletakanto.model.Item;
 import br.com.roletakanto.model.ResultadoUsoItem;
 
-/** Concede um giro bonus na rota atual. */
 public final class PokebolaDourada extends Item {
   public PokebolaDourada(String id, String nome) {
     super(id, nome);

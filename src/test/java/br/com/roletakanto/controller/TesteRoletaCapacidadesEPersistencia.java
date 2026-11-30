@@ -42,11 +42,9 @@ class TesteRoletaCapacidadesEPersistencia {
     var partida = controladorPartida.getPartida();
     var especies = catalogo.carregarEspecies();
 
-    // Preenche o restante da equipe (capacidade 3; já tem 1 inicial)
     partida.getJogador().getEquipe().adicionar(especies.get("pidgey").criarInstancia());
     partida.getJogador().getEquipe().adicionar(especies.get("rattata").criarInstancia());
 
-    // Preenche toda a reserva (capacidade 6)
     List<String> idsReserva =
         List.of("pikachu", "zubat", "geodude", "sandshrew", "oddish", "abra");
     for (String id : idsReserva) {
@@ -60,7 +58,6 @@ class TesteRoletaCapacidadesEPersistencia {
             .obterPilhaPorId(CatalogoJogo.ID_POCAO)
             .getQuantidade();
 
-    // Substitui a roleta da rota atual por um segmento fixo de Pokémon para testar a conversão
     Rota rotaAtual = partida.getRotaAtual();
     Roleta roletaFixaPokemon =
         new Roleta(
@@ -112,7 +109,6 @@ class TesteRoletaCapacidadesEPersistencia {
             .findFirst()
             .orElseThrow();
 
-    // Adiciona até atingir o limite da pilha (ex.: 99) e tenta exceder
     int espacoRestante =
         pocao.getLimitePilha()
             - mochila.obterPilhaPorId(CatalogoJogo.ID_POCAO).getQuantidade();

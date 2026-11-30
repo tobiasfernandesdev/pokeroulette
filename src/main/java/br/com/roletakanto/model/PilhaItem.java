@@ -3,7 +3,6 @@ package br.com.roletakanto.model;
 import java.io.Serializable;
 import java.util.Objects;
 
-/** Uma pilha de itens do mesmo tipo. */
 public final class PilhaItem implements Serializable {
   private final Item item;
   private int quantidade;

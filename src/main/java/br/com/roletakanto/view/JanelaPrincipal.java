@@ -3,7 +3,6 @@ package br.com.roletakanto.view;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
-/** Janela principal que abriga os painéis do jogo. */
 public final class JanelaPrincipal extends JFrame {
   private static final long serialVersionUID = 1L;
 

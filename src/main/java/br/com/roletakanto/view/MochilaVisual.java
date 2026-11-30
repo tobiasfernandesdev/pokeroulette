@@ -29,7 +29,6 @@ import br.com.roletakanto.model.StatusPokemon;
 import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.util.FormatadorTexto;
 
-/** Um cartão interno para consultar a mochila e aplicar um efeito por clique. */
 final class MochilaVisual extends JPanel {
   private static final long serialVersionUID = 1L;
   private final VisualPokemon visuais = new VisualPokemon();

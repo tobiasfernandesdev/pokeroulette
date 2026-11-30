@@ -38,7 +38,10 @@ public final class SeletorAcaoIA implements Serializable {
             .orElse(AcaoBatalha.desistir());
         }
 
-        Golpe golpeEscolhido = escolherGolpe(ativoIA, ativoJogador);
+        Golpe golpeEscolhido = ativoIA.getEspecie().getGolpes().stream()
+            .filter(golpe -> batalha.possuiUsoDisponivel(ativoIA, golpe))
+            .max(Comparator.comparingInt(golpe -> calculadora.calcular(ativoIA, ativoJogador, golpe)))
+            .orElse(null);
         if (golpeEscolhido == null) {
             return AcaoBatalha.desistir();
         }

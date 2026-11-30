@@ -61,7 +61,7 @@ class TesteCampanhaERegrasBatalha {
             0,
             10_000,
             1,
-            List.of())
+            List.of(new Golpe("treino", "Treino", TipoPokemon.NORMAL, 1, 0)))
             .criarInstancia();
     var lider = new LiderGinasio("treino", "Treino", List.of(alvo.getEspecie()), null);
     Batalha batalha = new Batalha(jogador, lider, new CalculadoraDano(), new SeletorAcaoIA());
@@ -115,7 +115,7 @@ class TesteCampanhaERegrasBatalha {
         new ControladorPartida(
             catalogo,
             new RepositorioPartidaArquivo(pastaTemp.resolve("primeiro-ginasio.dat")),
-            new Random(159L)); // Super Poção e Oddish nos dois giros iniciais.
+            new Random(159L));
     campanha.novaPartida("charmander");
 
     assertTrue(campanha.girarRoletaComResultado().sucesso());
@@ -187,7 +187,6 @@ class TesteCampanhaERegrasBatalha {
       }
 
       if (partida.getFase() == FasePartida.DERROTA) {
-        // Se o inicial sozinho perder em alguma seed, valida o bloqueio pós-derrota
         assertFalse(partida.podeContinuar());
         assertThrows(IllegalStateException.class, controladorPartida::confirmarBatalha);
         return;

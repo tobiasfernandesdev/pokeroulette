@@ -13,7 +13,6 @@ import java.util.Optional;
 
 import br.com.roletakanto.model.Partida;
 
-/** Um arquivo por nome, com leitura compatível do antigo slot Swing. */
 public final class SalvamentosJogador {
   private final Path raiz;
 
@@ -69,7 +68,6 @@ public final class SalvamentosJogador {
         try {
           return carregar().isPresent();
         } catch (IOException erro) {
-          // Um legado ilegível permanece intocado e nunca habilita Continuar.
           return false;
         }
       }
@@ -81,7 +79,6 @@ public final class SalvamentosJogador {
     };
   }
 
-  /** A confirmação troca o slot principal, mas mantém uma cópia do original. */
   public void guardarCopia(String nome) throws IOException {
     Path caminho = raiz.resolve("jogadores").resolve(hash(chave(nome)) + ".dat");
     if (Files.isRegularFile(caminho)) {

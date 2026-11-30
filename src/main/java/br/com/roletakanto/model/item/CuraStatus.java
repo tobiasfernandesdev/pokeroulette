@@ -5,7 +5,6 @@ import br.com.roletakanto.model.Item;
 import br.com.roletakanto.model.ResultadoUsoItem;
 import br.com.roletakanto.model.StatusPokemon;
 
-/** Remove paralisia ou envenenamento de um Pokemon apto. */
 public final class CuraStatus extends Item {
   public CuraStatus(String id, String nome) {
     super(id, nome);

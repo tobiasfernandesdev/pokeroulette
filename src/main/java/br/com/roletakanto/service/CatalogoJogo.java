@@ -38,7 +38,6 @@ public final class CatalogoJogo {
   private static final int PESO_EVENTO = 15;
   private static final int PESO_CURA_STATUS = 5;
 
-  /** Retorna as 15 espécies capturáveis e as 8 exclusivas dos líderes[cite: 15, 69]. */
   public Map<String, EspeciePokemon> carregarEspecies() {
     Map<String, EspeciePokemon> especies = new LinkedHashMap<>();
 
@@ -86,7 +85,6 @@ public final class CatalogoJogo {
     return rotas;
   }
 
-  /** Cria os quatro líderes e suas equipes fixas[cite: 16, 69]. */
   public List<LiderGinasio> criarLideres() {
     Map<String, EspeciePokemon> especies = carregarEspecies();
     return List.of(
@@ -121,7 +119,6 @@ public final class CatalogoJogo {
         new CuraStatus(ID_CURA_STATUS, "Cura de Status"));
   }
 
-  /** Confere quantidades, IDs e pesos definidos pelo manual. */
   public void validarCatalogo() {
     if (carregarEspecies().size() != 23) {
       throw new IllegalStateException("O catálogo deve conter 23 espécies.");
@@ -185,7 +182,6 @@ public final class CatalogoJogo {
         new SegmentoRoleta(TipoResultadoRoleta.ITEM, ID_POKEBOLA_DOURADA, PESO_POKEBOLA_DOURADA));
     segmentos.add(
         new SegmentoRoleta(TipoResultadoRoleta.ITEM, ID_CURA_STATUS, PESO_CURA_STATUS));
-    // O serviço que aplicar o resultado escolherá CENTRO, RECOMPENSA ou CAMINHO_VAZIO em partes iguais[cite: 15, 69].
     segmentos.add(new SegmentoRoleta(TipoResultadoRoleta.EVENTO, "evento", PESO_EVENTO));
     return new Rota(id, nome, new Roleta(segmentos, random), idLider);
   }

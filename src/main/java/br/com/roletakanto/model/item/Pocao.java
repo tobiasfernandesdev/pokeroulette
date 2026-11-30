@@ -4,7 +4,6 @@ import br.com.roletakanto.model.ContextoUsoItem;
 import br.com.roletakanto.model.Item;
 import br.com.roletakanto.model.ResultadoUsoItem;
 
-/** Cura ate 25 HP de um Pokemon apto. */
 public final class Pocao extends Item {
   private static final int CURA = 25;
 

@@ -134,7 +134,6 @@ final class TesteFluxoCampanhaSwing {
         assertEquals("batalha", navegador.getTelaAtual());
         assertEquals(FasePartida.BATALHA, partida.getFase());
 
-        // Encurta os combates do teste. O golpe e a vitória ainda passam pelo controlador.
         for (int turno = 0; turno < 12 && partida.getFase() == FasePartida.BATALHA; turno++) {
           var combate = partida.getBatalhaAtual();
           var oponente = combate.getAtivoLider();
@@ -158,7 +157,6 @@ final class TesteFluxoCampanhaSwing {
 
       fluxo.iniciar("charmander");
       var nova = controlador.getPartida();
-      // Mantém só o inicial para preparar uma derrota real no primeiro combate.
       esgotarGiros(navegador, controlador);
       for (var pokemon : nova.getJogador().getEquipe().listar().stream().skip(1).toList()) {
         controlador.moverParaReserva(pokemon.getId());
@@ -191,7 +189,6 @@ final class TesteFluxoCampanhaSwing {
       assertTrue(painel[0].estaGirando());
     });
 
-    // A animação roda na thread Swing. Esperamos sua conclusão fora dela.
     JButton[] girar = new JButton[1];
     long limite = System.nanoTime() + 8_000_000_000L;
     while (girar[0] == null && System.nanoTime() < limite) {
@@ -214,7 +211,6 @@ final class TesteFluxoCampanhaSwing {
     while (partida.getRotaAtual().temGiroDisponivel()) {
       assertTrue(controlador.girarRoletaComResultado().sucesso());
     }
-    // Atualiza a rota pelo mesmo caminho que o jogador usa ao fechar a equipe.
     clicar(navegador, "EQUIPE");
     clicar(navegador, "VOLTAR À ROTA");
   }

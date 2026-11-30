@@ -13,7 +13,6 @@ import javax.swing.SwingUtilities;
 import br.com.roletakanto.controller.ControladorPartida;
 import br.com.roletakanto.persistence.SalvamentosJogador;
 
-/** Abre a campanha completa em Swing, com os vídeos nos cartões de entrada. */
 public final class TestePainelMenu {
   private TestePainelMenu() {}
 

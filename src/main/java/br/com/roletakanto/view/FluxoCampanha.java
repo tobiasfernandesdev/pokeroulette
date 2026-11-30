@@ -14,7 +14,6 @@ import br.com.roletakanto.model.ResultadoTurno;
 import br.com.roletakanto.persistence.RepositorioPartida;
 import br.com.roletakanto.service.CatalogoJogo;
 
-/** Coordena as telas e os pontos de gravação, consultando a fase da partida. */
 final class FluxoCampanha {
   private final ControladorPartida controlador;
   private final NavegadorTelas navegador;

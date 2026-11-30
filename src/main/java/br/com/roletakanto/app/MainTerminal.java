@@ -29,7 +29,6 @@ import br.com.roletakanto.persistence.RepositorioPartidaArquivo;
 import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.util.FormatadorTexto;
 
-/** Ponto de entrada para testar a campanha pelo terminal. */
 public final class MainTerminal {
   private static final Path CAMINHO_SAVE = Path.of("saves", "partida-terminal.dat");
 
@@ -79,7 +78,7 @@ public final class MainTerminal {
             controlador.novaPartida(inicial.getId());
           }
           case 2 -> controlador.continuarPartida();
-          case 3 -> { /* A partida em memória já está carregada. */ }
+          case 3 -> {  }
         }
         jogar(controlador.getPartida());
       } catch (IllegalStateException erro) {
@@ -239,6 +238,8 @@ public final class MainTerminal {
     Batalha batalha = partida.getBatalhaAtual();
     Pokemon ativo = batalha.obterAtivoJogador();
     System.out.println("\n=== Batalha contra " + batalha.getLider().getNome() + " ===");
+    System.out.printf("┌─ TURNO %d  |  VEZ DE %s ─┐%n",
+        batalha.getNumeroTurno(), partida.getJogador().getNome());
     System.out.println("Seu Pokémon: " + descreverPokemon(ativo));
     System.out.println("Adversário: " + descreverPokemon(batalha.getAtivoLider()));
     System.out.print("""
@@ -331,6 +332,9 @@ public final class MainTerminal {
   }
 
   private static String descreverPokemon(Pokemon pokemon) {
+    if (pokemon == null) {
+      return "sem Pokémon apto em campo";
+    }
     return "%s | HP %s%s".formatted(descreverEspecie(pokemon.getEspecie()),
         FormatadorTexto.formatarHp(pokemon),
         pokemon.estaApto()
@@ -381,7 +385,6 @@ public final class MainTerminal {
           return opcao;
         }
       } catch (NumberFormatException erro) {
-        // O aviso abaixo também atende números fora do intervalo.
       }
       System.out.printf("Digite um número de 0 a %d.%n", maximo);
     }

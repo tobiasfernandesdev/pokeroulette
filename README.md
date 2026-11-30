@@ -1,6 +1,6 @@
 # Roleta Kanto
 
-Roleta Kanto é um projeto acadêmico de jogo 2D em Java Swing, inspirado na primeira geração de Pokémon. O repositório inclui o domínio do jogo, a janela inicial provisória e uma prévia do menu e da escolha do Pokémon inicial.
+Roleta Kanto é um projeto acadêmico inspirado na primeira geração de Pokémon. A campanha tem quatro rotas e quatro ginásios e pode ser jogada em Swing ou pelo terminal.
 
 ## Requisitos
 
@@ -25,13 +25,13 @@ Configure o projeto para usar um JDK 25 ou superior. O Maven compila o projeto c
 1. Use o Eclipse IDE for Java Developers 2025-12 ou mais recente. Em **Window > Preferences > Java > Installed JREs**, escolha **Add > Standard VM**, adicione a pasta do JDK e selecione-o. Em **Java > Execution Environments**, confira a associação com **JavaSE-25**.
 2. Abra **File > Import > Maven > Existing Maven Projects**. Selecione a pasta que contém `pom.xml` e conclua a importação com os perfis padrão.
 3. No projeto, use **Maven > Update Project** para atualizar dependências se necessário. Confira em **Properties > Java Build Path** se o projeto reconheceu `JavaSE-25` e o `Maven Dependencies`.
-4. Para abrir a janela inicial provisória, abra `Main.java` e escolha **Run As > Java Application**. Para ver o menu e os iniciais com vídeo, use a configuração Maven abaixo.
+4. Para abrir a campanha com vídeo, use a configuração Maven abaixo. A execução de `Main.java` também abre o Swing quando o JavaFX está disponível no projeto.
 
 ## Executar
 
 ### Campanha Swing
 
-Use o perfil `previa-menu` para abrir `TestePainelMenu`. A identificação inicial pede apenas o nome do candidato, sem autenticação; esse nome aparece nas telas da campanha. A mesma janela reúne o menu, a escolha do inicial, as quatro rotas, a organização da equipe e os ginásios. Após cada vitória, a tela de resultado mostra a insígnia e abre a próxima rota. O Maven prepara o JavaFX dos vídeos em um diretório separado. A primeira execução precisa baixar as dependências.
+Use o perfil `previa-menu` para abrir a campanha pela classe `Main`. A identificação inicial pede o nome do candidato e usa esse nome para localizar seu perfil. A mesma janela reúne o menu, a escolha do inicial, as quatro rotas, a organização da equipe e os ginásios. Após cada vitória, a tela de resultado mostra a insígnia e abre a próxima rota. O Maven prepara o JavaFX dos vídeos em um diretório separado. A primeira execução precisa baixar as dependências.
 
 ```powershell
 mvn -Pprevia-menu javafx:run
@@ -57,20 +57,20 @@ Para dar mais espaço à preparação, cada rota oferece dois giros. O primeiro 
 
 Golpes de Planta podem envenenar e golpes Elétricos podem paralisar, cada um com 25% de chance. Pokémon envenenados perdem 5% do HP máximo ao fim de cada turno, e os paralisados podem perder a ação. A Cura de Status remove essas condições; os Centros Pokémon também as removem ao restaurar a equipe. Cada rota ainda oferece um evento opcional, usado uma vez: descansar para restaurar equipe e reserva ou receber uma Super Poção.
 
-### Janela inicial provisória
+### Indicador de turno
 
-Na IDE, execute a classe `Main` para abrir a janela inicial simples. A classe `RoletaKantoApp` encaminha para a mesma entrada.
-
-Com Maven instalado, também é possível compilar e executar o JAR pelo terminal:
-
-```powershell
-mvn clean package
-java -jar target/roleta-kanto-1.0.0.jar
-```
+O combate mostra o número do turno, quem escolhe a ação e os Pokémon ativos de
+cada lado. Golpes, itens e trocas aceitos fazem o contador avançar. O contador
+é gravado com a batalha e restaurado ao continuar.
 
 ### Versão jogável pelo terminal
 
-Para jogar sem abrir janelas, execute `MainTerminal` pela IDE ou use Maven:
+```powershell
+mvn package
+java -jar target/roleta-kanto-1.0.0.jar --terminal
+```
+
+Pela IDE, também é possível executar `MainTerminal` diretamente:
 
 ```powershell
 mvn -q compile
@@ -86,7 +86,7 @@ mvn clean compile
 mvn test
 ```
 
-O segundo comando executa `TesteFluxoBatalha` e `TesteCenariosBatalha`. A prévia das telas é executada à parte.
+O segundo comando executa a suíte JUnit, com cenários de campanha, combate, roleta, tela Swing, persistência e recursos.
 
 ## Estrutura
 
@@ -115,6 +115,4 @@ pokeroulette/
 
 O código fica em `src/main/java`, os recursos visuais e sonoros em `src/main/resources`, e os testes em `src/test/java`. O arquivo `.form` específico do editor visual do IntelliJ foi removido; a janela inicial é criada com Swing padrão para não depender desse editor.
 
-## Próxima etapa
-
-Comece completando as classes de modelo descritas no Manual de Desenvolvimento. Depois ligue-as aos controladores e painéis. Mantenha as regras fora dos componentes Swing para que o comportamento do jogo não dependa da IDE.
+Consulte a [documentação completa do projeto](output/pdf/Documentacao_Completa_Projeto.pdf) para a arquitetura, o catálogo de classes e o relatório de testes.

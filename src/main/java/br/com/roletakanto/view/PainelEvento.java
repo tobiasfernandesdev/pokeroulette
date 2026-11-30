@@ -14,7 +14,6 @@ import javax.swing.JTextArea;
 import br.com.roletakanto.model.EscolhaEventoRota;
 import br.com.roletakanto.model.Rota;
 
-/** Evento opcional da área. O modelo determina se a visita foi consumida. */
 final class PainelEvento extends JPanel {
   private static final long serialVersionUID = 1L;
   private final JLabel titulo = EstiloJogo.faixa("EVENTO DA ROTA", 20);

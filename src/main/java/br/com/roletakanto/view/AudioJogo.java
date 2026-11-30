@@ -12,7 +12,6 @@ import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
-/** Todas as operações de áudio passam por uma única fila fora da thread Swing. */
 final class AudioJogo implements AutoCloseable {
   static final AudioJogo SILENCIO = new AudioJogo(false);
 

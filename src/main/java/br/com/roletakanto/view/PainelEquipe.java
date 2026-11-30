@@ -20,7 +20,6 @@ import br.com.roletakanto.model.FasePartida;
 import br.com.roletakanto.model.Pokemon;
 import br.com.roletakanto.model.Reserva;
 
-/** Permite reorganizar os Pokémon da rota e preparar a formação antes do ginásio. */
 public final class PainelEquipe extends JPanel {
   private static final long serialVersionUID = 1L;
   private final JLabel titulo = EstiloJogo.faixa("EQUIPE E RESERVA", 19);
@@ -122,7 +121,6 @@ public final class PainelEquipe extends JPanel {
       cartao.setBackground(selecionado ? EstiloJogo.AZUL_LAVANDA : EstiloJogo.CREME);
       cartao.setBorder(EstiloJogo.bordaComMargem(
           selecionado ? EstiloJogo.MAGENTA : EstiloJogo.ROXO, EstiloJogo.LAVANDA, 5));
-      // Um renderizador de lista pinta o cartão diretamente, sem montá-lo na janela.
       cartao.setSize(origem.getWidth(), origem.getFixedCellHeight());
       cartao.doLayout();
       return cartao;

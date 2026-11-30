@@ -7,7 +7,6 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
-/** Os cenários são desenhados numa tela de 160 × 90 para manter o traço em pixels. */
 enum CenarioPixel {
   CAMPO(0xD6DDF4, 0xB693D5, 0x8573AB, 0xACD7AB),
   CAVERNA(0xB3A5CF, 0x83729E, 0x62527F, 0xD6DDF4),

@@ -12,10 +12,8 @@ import br.com.roletakanto.service.CalculadoraDano;
 import br.com.roletakanto.service.SeletorAcaoIA;
 
 public final class Batalha implements Serializable {
-  // Mantém compatibilidade com batalhas salvas antes de expor o alvo à interface.
   private static final long serialVersionUID = -8646141289541610378L;
   private static final int USOS_MAXIMOS_GOLPE_JOGADOR = 10;
-  // Keep type advantages meaningful without allowing leaders to routinely one-shot the team.
   private static final double MULTIPLICADOR_DANO_LIDER = 0.65;
 
   private final Partida partida;
@@ -29,6 +27,8 @@ public final class Batalha implements Serializable {
   private Pokemon ativoJogador;
   private Pokemon ativoLider;
   private boolean desistiu;
+  private boolean liderDesistiu;
+  private int turnosConcluidos;
 
   public Batalha(Jogador jogador, LiderGinasio lider, CalculadoraDano calculadora, SeletorAcaoIA ia) {
     this(null, jogador, lider, calculadora, ia, new Random());
@@ -114,7 +114,7 @@ public final class Batalha implements Serializable {
   public ResultadoTurno executarAcao(AcaoBatalha acao) {
     List<String> mensagens = new ArrayList<>();
 
-    if (acao == null) {
+    if (acao == null || acao.tipo() == null) {
       return criarResultadoInvalido("Ação inválida.");
     }
 
@@ -130,10 +130,14 @@ public final class Batalha implements Serializable {
     };
   }
 
-  // --- Fluxos de Ação do Jogador ---
+  public int getNumeroTurno() {
+    return batalhaEmAndamento() ? turnosConcluidos + 1 : Math.max(1, turnosConcluidos);
+  }
+
 
   private ResultadoTurno processarDesistenciaJogador(List<String> mensagens) {
     this.desistiu = true;
+    turnosConcluidos++;
     mensagens.add(jogador.getNome() + " desistiu da batalha.");
     return new ResultadoTurno(mensagens, ResultadoBatalha.DERROTA, getIdAtivoJogador());
   }
@@ -218,7 +222,6 @@ public final class Batalha implements Serializable {
     }
   }
 
-  // --- Lógica da Inteligência Artificial (Líder) ---
 
   private void executarTurnoIA(List<String> mensagens) {
     if (!batalhaEmAndamento()) {
@@ -238,12 +241,12 @@ public final class Batalha implements Serializable {
       case TROCA -> processarTrocaIA(acaoIA, mensagens);
       case GOLPE -> processarGolpeIA(acaoIA, mensagens);
       case ITEM -> {
-        // Líder não utiliza itens na versão atual.
       }
     }
   }
 
   private void processarDesistenciaIA(List<String> mensagens) {
+    liderDesistiu = true;
     mensagens.add(lider.getNome() + " ficou sem opções e recuou!");
   }
 
@@ -268,16 +271,17 @@ public final class Batalha implements Serializable {
             ativoLider.getEspecie().getGolpes().stream()
                 .filter(g -> possuiUsoDisponivel(ativoLider, g))
                 .findFirst()
-                .orElse(ia.escolherGolpe(ativoLider, ativoJogador));
+                .orElse(null);
       }
 
       if (golpeIA != null) {
         aplicarGolpe(ativoLider, ativoJogador, golpeIA, mensagens);
+      } else {
+        processarDesistenciaIA(mensagens);
       }
     }
   }
 
-  // --- Execução de Dano ---
 
 private void aplicarGolpe(
       Pokemon atacante, Pokemon defensor, Golpe golpe, List<String> mensagens) {
@@ -335,14 +339,16 @@ private void aplicarGolpe(
     }
   }
 
-  // --- Finalização e Gerenciamento de Turno ---
 
   private ResultadoTurno finalizarTurno(List<String> mensagens) {
-    aplicarDanoDeStatus(ativoJogador, mensagens);
-    aplicarDanoDeStatus(ativoLider, mensagens);
-    substituirPokemonDesmaiado(ativoLider, equipeLider, lider.getNome(), true, mensagens);
-    substituirPokemonDesmaiado(
-        ativoJogador, jogador.getEquipe().listar(), jogador.getNome(), false, mensagens);
+    turnosConcluidos++;
+    if (!liderDesistiu) {
+      aplicarDanoDeStatus(ativoJogador, mensagens);
+      aplicarDanoDeStatus(ativoLider, mensagens);
+      substituirPokemonDesmaiado(ativoLider, equipeLider, lider.getNome(), true, mensagens);
+      substituirPokemonDesmaiado(
+          ativoJogador, jogador.getEquipe().listar(), jogador.getNome(), false, mensagens);
+    }
 
     ResultadoBatalha resultado = verificarResultado();
 
@@ -386,7 +392,6 @@ private void aplicarGolpe(
     }
   }
 
-  // --- Validações e Métodos Auxiliares ---
 
   public boolean podeTrocar(Pokemon pokemon) {
     return pokemon != null
@@ -408,7 +413,7 @@ private void aplicarGolpe(
     }
 
     boolean liderTemApto = equipeLider.stream().anyMatch(Pokemon::estaApto);
-    if (!liderTemApto) {
+    if (liderDesistiu || !liderTemApto) {
       return ResultadoBatalha.VITORIA;
     }
 
@@ -429,7 +434,6 @@ private void aplicarGolpe(
     return ativoLider;
   }
 
-  /** Alvo que o motor usará neste turno, também apresentado na mochila. */
   public Pokemon alvoDoItem(String idItem) {
       if (idItem == null || idItem.isBlank()) {
         return null;

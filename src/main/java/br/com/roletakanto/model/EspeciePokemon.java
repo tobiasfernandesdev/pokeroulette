@@ -3,7 +3,6 @@ package br.com.roletakanto.model;
 import java.io.Serializable;
 import java.util.List;
 
-/** Dados compartilhados por todos os Pokémon da mesma espécie. */
 public final class EspeciePokemon implements Serializable {
   private final String id, nome;
   private final TipoPokemon tipo;

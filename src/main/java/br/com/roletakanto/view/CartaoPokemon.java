@@ -16,7 +16,6 @@ import br.com.roletakanto.model.Pokemon;
 import br.com.roletakanto.model.StatusPokemon;
 import br.com.roletakanto.util.FormatadorTexto;
 
-/** O mesmo cartão mostra nome, tipo, condição e HP na rota, equipe e batalha. */
 final class CartaoPokemon extends JPanel {
   private static final long serialVersionUID = 1L;
   private final JLabel sprite = new JLabel("◆", SwingConstants.CENTER);

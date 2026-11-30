@@ -20,7 +20,6 @@ import br.com.roletakanto.model.Partida;
 import br.com.roletakanto.model.ResultadoBatalha;
 import br.com.roletakanto.model.ResultadoTurno;
 
-/** Mostra o desfecho do combate antes de o jogador abrir a próxima tela. */
 public final class PainelResultado extends JPanel {
   private static final long serialVersionUID = 1L;
   private final VisualPokemon visuais = new VisualPokemon();

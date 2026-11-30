@@ -15,7 +15,6 @@ import javax.swing.SwingConstants;
 
 import br.com.roletakanto.model.EspeciePokemon;
 
-/** Exibe as opções de inicial sobre o vídeo e devolve o ID escolhido. */
 public final class PainelInicial extends JPanel {
     private static final long serialVersionUID = 1L;
 
@@ -64,7 +63,6 @@ public final class PainelInicial extends JPanel {
         rodape.add(confirmar, BorderLayout.EAST);
         controles.add(rodape, BorderLayout.SOUTH);
 
-        // O título faz parte do MP4. As escolhas ficam no espaço livre abaixo dele.
         fundo.posicionarControles(controles, 0.69);
     }
 
@@ -90,7 +88,6 @@ public final class PainelInicial extends JPanel {
                 confirmar.setEnabled(true);
             });
 
-            // O grupo mantém um único Pokémon selecionado por vez.
             selecao.add(botao);
             botoesIniciais.add(botao);
         }

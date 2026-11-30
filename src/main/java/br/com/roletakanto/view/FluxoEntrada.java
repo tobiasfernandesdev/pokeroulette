@@ -8,7 +8,6 @@ import br.com.roletakanto.persistence.RepositorioPartida;
 import br.com.roletakanto.persistence.SalvamentosJogador;
 import br.com.roletakanto.service.CatalogoJogo;
 
-/** Liga a identificação ao slot certo e protege o progresso antes de uma nova partida. */
 final class FluxoEntrada {
   private final NavegadorTelas navegador;
   private final AudioJogo audio;

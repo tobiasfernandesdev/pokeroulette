@@ -15,7 +15,6 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.SwingUtilities;
 
-/** Menu sobre o vídeo. Confirmação e controles de áudio ficam na mesma área. */
 public final class PainelMenu extends JPanel {
   private static final long serialVersionUID = 1L;
 
@@ -24,8 +23,6 @@ public final class PainelMenu extends JPanel {
   private final JPanel controles = new JPanel(abas) {
     @Override
     public Dimension getPreferredSize() {
-      // O menu comum ocupa só o espaço dos botões. Áudio e confirmação têm
-      // tamanhos próprios e não empurram esse cartão para cima do título do vídeo.
       for (var cartao : getComponents()) {
         if (cartao.isVisible()) {
           return cartao.getPreferredSize();

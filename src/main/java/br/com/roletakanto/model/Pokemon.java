@@ -2,7 +2,6 @@ package br.com.roletakanto.model;
 
 import java.io.Serializable;
 
-/** Instância capturada que possui HP e estado próprios. */
 public final class Pokemon implements Serializable {
   private final String id;
   private final EspeciePokemon especie;

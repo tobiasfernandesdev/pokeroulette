@@ -2,7 +2,6 @@ package br.com.roletakanto.model;
 
 import java.io.Serializable;
 
-/** Definição imutável de um golpe. */
 public final class Golpe implements Serializable {
   private final String id;
   private final String nome;

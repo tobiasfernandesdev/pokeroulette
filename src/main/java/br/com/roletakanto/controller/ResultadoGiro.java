@@ -2,7 +2,6 @@ package br.com.roletakanto.controller;
 
 import br.com.roletakanto.model.ResultadoRoleta;
 
-/** Resposta estruturada de um comando de giro para interfaces e outros clientes. */
 public record ResultadoGiro(boolean sucesso, ResultadoRoleta resultado, String mensagem) {
 
   public static ResultadoGiro falha(String mensagem) {
