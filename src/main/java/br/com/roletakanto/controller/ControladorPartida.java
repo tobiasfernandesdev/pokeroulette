@@ -2,9 +2,11 @@ package br.com.roletakanto.controller;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
-import java.util.stream.Collectors;
 
 import br.com.roletakanto.model.Batalha;
 import br.com.roletakanto.model.ContextoUsoItem;
@@ -59,17 +61,19 @@ public final class ControladorPartida {
     this.repositorio = repositorio;
     this.random = random;
     this.especies = catalogo.carregarEspecies();
-    this.itens =
-        catalogo.criarItens().stream()
-            .collect(Collectors.toUnmodifiableMap(Item::getId, item -> item));
+    Map<String, Item> itensPorId = new HashMap<>();
+    for (Item item : catalogo.criarItens()) {
+      if (itensPorId.put(item.getId(), item) != null) {
+        throw new IllegalStateException("ID de item duplicado: " + item.getId());
+      }
+    }
+    this.itens = Collections.unmodifiableMap(itensPorId);
   }
 
-  /** Cria uma campanha e coloca o Pokemon inicial na equipe do jogador. */
   public void novaPartida(String idInicial) {
     novaPartida(idInicial, "Jogador");
   }
 
-  /** Cria uma campanha associada ao nome informado na tela de identificação. */
   public void novaPartida(String idInicial, String nomeJogador) {
     if (nomeJogador == null || nomeJogador.isBlank()) {
       throw new IllegalArgumentException("O nome do jogador é obrigatório.");
@@ -78,9 +82,8 @@ public final class ControladorPartida {
     Mochila mochila = new Mochila();
     if (pocao == null) {
       throw new IllegalStateException("Item de pocao nao encontrado no catalogo.");
-    } else {
-      mochila.adicionar(pocao, 2);
     }
+    mochila.adicionar(pocao, 2);
 
     EspeciePokemon inicial = especies.get(idInicial);
     if (inicial == null) {
@@ -97,27 +100,19 @@ public final class ControladorPartida {
     return partida;
   }
 
-  /**
-   * Consome um giro da rota atual e aplica seu resultado. A mensagem retornada
-   * pode ser exibida diretamente no terminal ou na interface Swing.
-   */
   public String girarRoleta() {
     return girarRoletaComResultado().mensagem();
   }
 
-  /**
-   * Executa um único sorteio e preserva o resultado usado pela animação da tela.
-   * O método textual acima continua disponível para os clientes existentes.
-   */
   public ResultadoGiro girarRoletaComResultado() {
     if (partida == null) {
       return ResultadoGiro.falha("Inicie uma partida antes de girar a roleta.");
     }
-    if(!partida.podeContinuar()) {
+    if (!partida.podeContinuar()) {
       return ResultadoGiro.falha(
           "A partida terminou. Inicie uma nova para continuar jogando.");
     }
-    if(partida.getFase() != FasePartida.ROTA) {
+    if (partida.getFase() != FasePartida.ROTA) {
       return ResultadoGiro.falha("A roleta só pode ser girada durante a fase de rota.");
     }
 
@@ -137,11 +132,16 @@ public final class ControladorPartida {
   }
 
   private String aplicarResultado(ResultadoRoleta resultado) {
-    return switch (resultado.tipo()) {
-      case POKEMON -> aplicarPokemon(resultado.idConteudo());
-      case ITEM -> aplicarItem(resultado.idConteudo());
-      case EVENTO -> aplicarEvento();
-    };
+    switch (resultado.tipo()) {
+      case POKEMON:
+        return aplicarPokemon(resultado.idConteudo());
+      case ITEM:
+        return aplicarItem(resultado.idConteudo());
+      case EVENTO:
+        return aplicarEvento();
+      default:
+        return "Resultado da roleta inválido.";
+    }
   }
 
   private String aplicarPokemon(String idEspecie) {
@@ -176,23 +176,26 @@ public final class ControladorPartida {
 
   private String aplicarEvento() {
     TipoEvento evento = TipoEvento.values()[random.nextInt(TipoEvento.values().length)];
-    return switch (evento) {
-      case CENTRO -> {
+    switch (evento) {
+      case CENTRO:
         Jogador jogador = partida.getJogador();
         jogador.restaurarEquipeNoCentro();
-        jogador.getReserva().listar().forEach(Pokemon::restaurarParaCentro);
-        yield "Evento Centro: todos os Pokemon foram restaurados.";
-      }
-      case RECOMPENSA -> {
+        for (Pokemon pokemon : jogador.getReserva().listar()) {
+          pokemon.restaurarParaCentro();
+        }
+        return "Evento Centro: todos os Pokemon foram restaurados.";
+      case RECOMPENSA:
         Item pocao = itens.get(CatalogoJogo.ID_POCAO);
         if (pocao == null) {
           throw new IllegalStateException("Item de pocao nao encontrado no catalogo.");
         }
-        yield aplicarItem(CatalogoJogo.ID_POCAO)
+        return aplicarItem(CatalogoJogo.ID_POCAO)
             .replace(" foi adicionado a mochila.", " (recompensa da rota).");
-      }
-      case CAMINHO_VAZIO -> "Evento Caminho Vazio: nada aconteceu.";
-    };
+      case CAMINHO_VAZIO:
+        return "Evento Caminho Vazio: nada aconteceu.";
+      default:
+        return "Evento inválido.";
+    }
   }
 
   public String usarEventoOpcional(EscolhaEventoRota escolha) {
@@ -212,25 +215,27 @@ public final class ControladorPartida {
     }
 
     Jogador jogador = partida.getJogador();
-    return switch (escolha) {
-      case DESCANSO -> {
+    switch (escolha) {
+      case DESCANSO:
         jogador.restaurarEquipeNoCentro();
-        jogador.getReserva().listar().forEach(Pokemon::restaurarParaCentro);
+        for (Pokemon pokemon : jogador.getReserva().listar()) {
+          pokemon.restaurarParaCentro();
+        }
         rota.registrarEventoOpcional();
-        yield "Descanso: equipe e reserva foram restauradas.";
-      }
-      case SUPRIMENTOS -> {
+        return "Descanso: equipe e reserva foram restauradas.";
+      case SUPRIMENTOS:
         Item superPocao = itens.get(CatalogoJogo.ID_SUPER_POCAO);
         if (superPocao == null) {
           throw new IllegalStateException("Item de Super Pocao nao encontrado no catalogo.");
         }
         if (!jogador.getMochila().adicionar(superPocao, 1)) {
-          yield "A mochila esta cheia; o evento nao foi consumido.";
+          return "A mochila esta cheia; o evento nao foi consumido.";
         }
         rota.registrarEventoOpcional();
-        yield "Suprimentos: uma Super Pocao foi adicionada a mochila.";
-      }
-    };
+        return "Suprimentos: uma Super Pocao foi adicionada a mochila.";
+      default:
+        return "Escolha uma opcao valida para o evento da rota.";
+    }
   }
 
   private String adicionarPocaoComoConversao(String nomePokemon) {
@@ -241,7 +246,6 @@ public final class ControladorPartida {
     return "Equipe, reserva e mochila cheias. " + nomePokemon + " nao foi recebido.";
   }
 
-  /** Usa uma Pokebola Dourada para conceder um giro, ate o limite de tres. */
   public String usarGiroBonus() {
     if (partida == null) {
       return "Inicie uma partida antes de usar a Pokebola Dourada.";
@@ -267,12 +271,11 @@ public final class ControladorPartida {
     return resultado.mensagem() + " Giros restantes: " + partida.getRotaAtual().getGirosRestantes();
   }
 
-  /** Usa um item na rota com o alvo escolhido na equipe, ou a rota para o giro bônus. */
   public ResultadoUsoItem usarItemNaRota(String idItem, Pokemon alvo) {
     if (partida == null || partida.getFase() != FasePartida.ROTA) {
       return new ResultadoUsoItem(false, "Abra a mochila dentro de uma rota.");
     }
-    var jogador = partida.getJogador();
+    Jogador jogador = partida.getJogador();
     if (alvo != null && !jogador.getEquipe().listar().contains(alvo)) {
       return new ResultadoUsoItem(false, "Selecione um Pokémon da equipe.");
     }
@@ -317,21 +320,25 @@ public final class ControladorPartida {
 
   public void confirmarBatalha() {
     if (partida == null) {
-          throw new IllegalStateException("Inicie uma partida antes de confirmar a batalha.");
-        }
-        prepararBatalhaAtual();
-      }
+      throw new IllegalStateException("Inicie uma partida antes de confirmar a batalha.");
+    }
+    prepararBatalhaAtual();
+  }
 
-      private void prepararBatalhaAtual() {
-        partida.iniciarBatalha();
-        Batalha batalha =
-            new Batalha(
-                partida,
-                partida.getJogador(),
-                partida.getLiderAtual(),
-                new CalculadoraDano(),
-                new SeletorAcaoIA());
-        partida.definirBatalhaAtual(batalha);
+  private void prepararBatalhaAtual() {
+    partida.iniciarBatalha();
+    criarBatalhaAtual();
+  }
+
+  private void criarBatalhaAtual() {
+    Batalha batalha =
+        new Batalha(
+            partida,
+            partida.getJogador(),
+            partida.getLiderAtual(),
+            new CalculadoraDano(),
+            new SeletorAcaoIA());
+    partida.definirBatalhaAtual(batalha);
   }
 
   public void navegarParaFase(FasePartida fase) {
@@ -345,42 +352,41 @@ public final class ControladorPartida {
     partida.validarEstado();
 
     switch (fase) {
-      case ROTA -> {
+      case ROTA:
         if (partida.getFase() == FasePartida.ORGANIZACAO) {
           partida.voltarParaRota();
         } else if (partida.getFase() != FasePartida.ROTA) {
           throw new IllegalStateException(
               "Não é possível ir para ROTA a partir da fase " + partida.getFase() + ".");
         }
-      }
-      case ORGANIZACAO -> {
+        break;
+      case ORGANIZACAO:
         if (partida.getFase() == FasePartida.ROTA) {
           partida.iniciarOrganizacao();
         } else if (partida.getFase() != FasePartida.ORGANIZACAO) {
           throw new IllegalStateException(
               "Não é possível ir para ORGANIZACAO a partir da fase " + partida.getFase() + ".");
         }
-      }
-      case BATALHA -> {
+        break;
+      case BATALHA:
         if (partida.getFase() != FasePartida.BATALHA) {
           prepararBatalhaAtual();
         } else if (partida.getBatalhaAtual() == null) {
-          Batalha batalha =
-              new Batalha(
-                  partida,
-                  partida.getJogador(),
-                  partida.getLiderAtual(),
-                  new CalculadoraDano(),
-                  new SeletorAcaoIA());
-          partida.definirBatalhaAtual(batalha);
+          criarBatalhaAtual();
         }
-      }
-      case MENU, ESCOLHA_INICIAL, VITORIA_GINASIO, DERROTA, VITORIA_FINAL -> {
+        break;
+      case MENU:
+      case ESCOLHA_INICIAL:
+      case VITORIA_GINASIO:
+      case DERROTA:
+      case VITORIA_FINAL:
         if (partida.getFase() != fase) {
           throw new IllegalStateException(
-              "N�o � poss�vel transicionar manualmente para a fase " + fase + ".");
+              "Não é possível transicionar manualmente para a fase " + fase + ".");
         }
-      }
+        break;
+      default:
+        break;
     }
   }
 
@@ -390,17 +396,17 @@ public final class ControladorPartida {
 
   public void continuarPartida(RepositorioPartida origem) {
     try {
-      Partida partidaSalva =
-          origem
-              .carregar()
-              .orElseThrow(
-                  () -> new IllegalStateException("Nenhuma gravação encontrada para continuar."));
+      Optional<Partida> partidaSalva = origem.carregar();
+      if (!partidaSalva.isPresent()) {
+        throw new IllegalStateException("Nenhuma gravação encontrada para continuar.");
+      }
+      Partida partidaCarregada = partidaSalva.get();
 
-      partidaSalva.validarEstado();
+      partidaCarregada.validarEstado();
       Partida anterior = this.partida;
       try {
-        this.partida = partidaSalva;
-        navegarParaFase(partidaSalva.getFase());
+        this.partida = partidaCarregada;
+        navegarParaFase(partidaCarregada.getFase());
       } catch (RuntimeException erro) {
         this.partida = anterior;
         throw erro;

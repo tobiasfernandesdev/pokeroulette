@@ -18,6 +18,7 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Verifica comandos de batalha e interação com a equipe do jogador. */
 class TesteFluxoBatalha {
 
   private CatalogoJogo catalogo;

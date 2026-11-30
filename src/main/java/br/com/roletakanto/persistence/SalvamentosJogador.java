@@ -39,10 +39,16 @@ public final class SalvamentosJogador {
         try {
           partida.validarEstado();
           if (dono.equals(chave(partida.getJogador().getNome()))) {
-            return switch (partida.getFase()) {
-              case ROTA, ORGANIZACAO, BATALHA, VITORIA_FINAL, DERROTA -> lida;
-              default -> throw new IOException("A fase registrada não pode ser retomada.");
-            };
+            switch (partida.getFase()) {
+              case ROTA:
+              case ORGANIZACAO:
+              case BATALHA:
+              case VITORIA_FINAL:
+              case DERROTA:
+                return lida;
+              default:
+                throw new IOException("A fase registrada não pode ser retomada.");
+            }
           }
         } catch (IllegalArgumentException | IllegalStateException erro) {
           throw new IOException("A gravação não contém uma partida válida.", erro);
@@ -69,7 +75,7 @@ public final class SalvamentosJogador {
         try {
           return carregar().isPresent();
         } catch (IOException erro) {
-          // Um legado ilegível permanece intocado e nunca habilita Continuar.
+
           return false;
         }
       }
@@ -81,7 +87,6 @@ public final class SalvamentosJogador {
     };
   }
 
-  /** A confirmação troca o slot principal, mas mantém uma cópia do original. */
   public void guardarCopia(String nome) throws IOException {
     Path caminho = raiz.resolve("jogadores").resolve(hash(chave(nome)) + ".dat");
     if (Files.isRegularFile(caminho)) {

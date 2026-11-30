@@ -3,7 +3,8 @@ package br.com.roletakanto.view;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -100,8 +101,12 @@ public final class PainelResultado extends JPanel {
   }
 
   public void mostrarResumo(Partida partida) {
-    var insignias = partida.getInsignias();
-    String nomes = insignias.stream().map(Insignia::nome).collect(Collectors.joining(" · "));
+    List<Insignia> insignias = partida.getInsignias();
+    List<String> nomesInsignias = new ArrayList<>();
+    for (Insignia insignia : insignias) {
+      nomesInsignias.add(insignia.nome());
+    }
+    String nomes = String.join(" · ", nomesInsignias);
     resumo.setText(insignias.isEmpty() ? "NENHUMA INSÍGNIA" : nomes);
     continuar.setText(partida.podeContinuar()
         ? "CONTINUAR · " + partida.getRotaAtual().getNome().toUpperCase(java.util.Locale.ROOT)

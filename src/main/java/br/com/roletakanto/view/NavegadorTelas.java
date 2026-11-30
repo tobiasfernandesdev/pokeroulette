@@ -35,7 +35,6 @@ public final class NavegadorTelas extends JPanel {
     layout.show(this, id);
   }
 
-  /** Retorna o ID do painel visível, ou null enquanto nenhuma tela estiver registrada. */
   public String getTelaAtual() {
     for (Map.Entry<String, JPanel> tela : paineis.entrySet()) {
       if (tela.getValue().isVisible()) {

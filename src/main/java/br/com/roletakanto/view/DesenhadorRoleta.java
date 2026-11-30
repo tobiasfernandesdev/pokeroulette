@@ -10,6 +10,8 @@ import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.swing.JComponent;
@@ -52,10 +54,12 @@ public final class DesenhadorRoleta extends JComponent {
 
   public void definirSegmentos(List<SegmentoRoleta> segmentos) {
     this.segmentos = segmentos == null ? List.of() : List.copyOf(segmentos);
-    // Buscamos as imagens uma vez; durante o giro só desenhamos o que já está na memória.
-    imagens = this.segmentos.stream()
-        .map(segmento -> visuais.carregarPremio(segmento.tipo(), segmento.idConteudo(), 28))
-        .toList();
+
+    List<ImageIcon> novasImagens = new ArrayList<>();
+    for (SegmentoRoleta segmento : this.segmentos) {
+      novasImagens.add(visuais.carregarPremio(segmento.tipo(), segmento.idConteudo(), 28));
+    }
+    imagens = Collections.unmodifiableList(novasImagens);
     repaint();
   }
 
@@ -78,13 +82,12 @@ public final class DesenhadorRoleta extends JComponent {
     repaint();
   }
 
-  /** Calcula um destino cujo setor sorteado termina centralizado sob o ponteiro. */
   public double calcularAnguloDestino(ResultadoRoleta sorteado, int voltas) {
     if (sorteado == null || segmentos.isEmpty()) {
       return angulo + Math.max(1, voltas) * 360.0;
     }
 
-    int pesoTotal = segmentos.stream().mapToInt(SegmentoRoleta::peso).sum();
+    int pesoTotal = calcularPesoTotal();
     double acumulado = 0;
     for (SegmentoRoleta segmento : segmentos) {
       double abertura = 360.0 * segmento.peso() / pesoTotal;
@@ -133,7 +136,7 @@ public final class DesenhadorRoleta extends JComponent {
       return;
     }
 
-    int pesoTotal = segmentos.stream().mapToInt(SegmentoRoleta::peso).sum();
+    int pesoTotal = calcularPesoTotal();
     double inicioAcumulado = 0;
     for (int indice = 0; indice < segmentos.size(); indice++) {
       SegmentoRoleta segmento = segmentos.get(indice);
@@ -150,7 +153,6 @@ public final class DesenhadorRoleta extends JComponent {
       inicioAcumulado += abertura;
     }
 
-    // Com todos os setores prontos, nenhum deles cobre a imagem do vizinho.
     inicioAcumulado = 0;
     for (int indice = 0; indice < segmentos.size(); indice++) {
       SegmentoRoleta segmento = segmentos.get(indice);
@@ -182,13 +184,14 @@ public final class DesenhadorRoleta extends JComponent {
     int raio = (int) (diametro * 0.34);
     int textoX = centroX + (int) Math.round(Math.cos(radianos) * raio);
     int textoY = centroY - (int) Math.round(Math.sin(radianos) * raio);
-    // Em setores apertados, priorizamos o nome. O prêmio também aparece ampliado no topo.
+
     double espaco = 2 * raio * Math.sin(Math.toRadians(abertura / 2));
     if (icone != null && diametro >= 320 && espaco >= 48) {
       desenho.drawImage(icone.getImage(), textoX - icone.getIconWidth() / 2,
           textoY - icone.getIconHeight(), null);
       textoY += 13;
     }
+
     String[] linhas = quebrarRotulo(texto);
     int tamanhoBase = Math.max(9, Math.min(13, diametro / 31));
     int tamanho = abertura <= 20 ? Math.max(8, tamanhoBase - 2) : tamanhoBase;
@@ -201,6 +204,14 @@ public final class DesenhadorRoleta extends JComponent {
       int largura = medidas.stringWidth(linhas[indice]);
       desenho.drawString(linhas[indice], textoX - largura / 2, baseY + indice * medidas.getHeight());
     }
+  }
+
+  private int calcularPesoTotal() {
+    int total = 0;
+    for (SegmentoRoleta segmento : segmentos) {
+      total += segmento.peso();
+    }
+    return total;
   }
 
   private void desenharAros(Graphics2D desenho, int x, int y, int diametro) {
@@ -270,14 +281,20 @@ public final class DesenhadorRoleta extends JComponent {
     if (segmento.tipo() == TipoResultadoRoleta.EVENTO) {
       return "EVENTO";
     }
-    return switch (segmento.idConteudo()) {
-      case "pocao" -> "POÇÃO";
-      case "super_pocao" -> "SUPER POÇÃO";
-      case "reviver" -> "REVIVER";
-      case "pokebola_dourada" -> "POKÉBOLA DOURADA";
-      case "cura_status" -> "CURA DE STATUS";
-      default -> segmento.idConteudo().replace('_', ' ').toUpperCase();
-    };
+    switch (segmento.idConteudo()) {
+      case "pocao":
+        return "POÇÃO";
+      case "super_pocao":
+        return "SUPER POÇÃO";
+      case "reviver":
+        return "REVIVER";
+      case "pokebola_dourada":
+        return "POKÉBOLA DOURADA";
+      case "cura_status":
+        return "CURA DE STATUS";
+      default:
+        return segmento.idConteudo().replace('_', ' ').toUpperCase();
+    }
   }
 
   private static String[] quebrarRotulo(String texto) {

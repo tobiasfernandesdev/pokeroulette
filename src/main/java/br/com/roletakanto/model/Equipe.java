@@ -11,25 +11,24 @@ public final class Equipe implements Serializable {
   private final List<Pokemon> membros = new ArrayList<>();
 
   public boolean adicionar(Pokemon pokemon) {
-    if (estaCheia() || pokemon == null) return false;
+    if (estaCheia() || pokemon == null) {
+      return false;
+    }
     return membros.add(pokemon);
   }
 
   public Pokemon remover(String id) {
-    return membros.stream()
-        .filter(p -> p.getId().equals(id))
-        .findFirst()
-        .map(
-            p -> {
-              membros.remove(p);
-              return p;
-            })
-        .orElse(null);
+    Pokemon pokemon = obterPorId(id);
+    if (pokemon != null) {
+      membros.remove(pokemon);
+    }
+    return pokemon;
   }
 
   public boolean trocarPosicao(int origem, int destino) {
-    if (origem < 0 || destino < 0 || origem >= membros.size() || destino >= membros.size())
+    if (origem < 0 || destino < 0 || origem >= membros.size() || destino >= membros.size()) {
       return false;
+    }
     Collections.swap(membros, origem, destino);
     return true;
   }
@@ -39,7 +38,12 @@ public final class Equipe implements Serializable {
   }
 
   public Pokemon obterPorId(String id) {
-    return membros.stream().filter(p -> p.getId().equals(id)).findFirst().orElse(null);
+    for (Pokemon pokemon : membros) {
+      if (pokemon.getId().equals(id)) {
+        return pokemon;
+      }
+    }
+    return null;
   }
 
   public List<Pokemon> listar() {
@@ -47,7 +51,13 @@ public final class Equipe implements Serializable {
   }
 
   public int contarAptos() {
-    return (int) membros.stream().filter(Pokemon::estaApto).count();
+    int total = 0;
+    for (Pokemon pokemon : membros) {
+      if (pokemon.estaApto()) {
+        total++;
+      }
+    }
+    return total;
   }
 
   public boolean podeIniciarBatalha() {

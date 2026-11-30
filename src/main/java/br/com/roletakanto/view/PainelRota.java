@@ -96,7 +96,6 @@ public final class PainelRota extends JPanel {
     configurarEventos();
   }
 
-  /** Conecta o painel ao estado real da partida sem copiar regras para o Swing. */
   public void conectar(ControladorPartida controlador) {
     this.controlador = controlador;
     if (controlador == null || controlador.getPartida() == null) {
@@ -107,7 +106,6 @@ public final class PainelRota extends JPanel {
     apresentar(controlador.getPartida());
   }
 
-  /** Ações opcionais para quando as telas vizinhas forem ligadas ao navegador. */
   public void definirAcoes(Runnable abrirEquipe, Runnable abrirMochila, Runnable avancar) {
     aoAbrirEquipe = abrirEquipe == null ? () -> {} : abrirEquipe;
     aoAbrirMochila = abrirMochila == null ? () -> {} : abrirMochila;
@@ -357,7 +355,6 @@ public final class PainelRota extends JPanel {
     botaoAvancar.addActionListener(evento -> avancarCampanha());
   }
 
-
   private void executarGiro() {
     if (animacao != null) {
       return;
@@ -397,11 +394,22 @@ public final class PainelRota extends JPanel {
         mostrarResultado(giro.resultado());
         apresentar(controlador.getPartida());
         mostrarMensagem(giro.mensagem(), false);
-        audio.efeito(switch (giro.resultado().tipo()) {
-          case POKEMON -> AudioJogo.Efeito.POKEMON;
-          case ITEM -> AudioJogo.Efeito.ITEM;
-          case EVENTO -> AudioJogo.Efeito.EVENTO;
-        });
+        AudioJogo.Efeito efeito;
+        switch (giro.resultado().tipo()) {
+          case POKEMON:
+            efeito = AudioJogo.Efeito.POKEMON;
+            break;
+          case ITEM:
+            efeito = AudioJogo.Efeito.ITEM;
+            break;
+          case EVENTO:
+            efeito = AudioJogo.Efeito.EVENTO;
+            break;
+          default:
+            efeito = AudioJogo.Efeito.ITEM;
+            break;
+        }
+        audio.efeito(efeito);
         aoGiroConcluido.run();
       }
     });
@@ -469,7 +477,7 @@ public final class PainelRota extends JPanel {
         linha.setBorder(EstiloJogo.bordaComMargem(EstiloJogo.ROXO, EstiloJogo.LAVANDA, 5));
         linha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         linha.setAlignmentX(Component.LEFT_ALIGNMENT);
-        // A imagem acompanha o nome: mesmo sem um arquivo, o item continua legível.
+
         ImageIcon icone = visuais.carregarItem(pilha.getItem().getId(), 24, 24);
         if (icone != null) {
           JLabel imagem = new JLabel(icone);
@@ -536,15 +544,22 @@ public final class PainelRota extends JPanel {
     if (resultado == null) {
       return "PRÊMIO";
     }
-    return switch (resultado.idConteudo()) {
-      case "pocao" -> "POÇÃO";
-      case "super_pocao" -> "SUPER POÇÃO";
-      case "reviver" -> "REVIVER";
-      case "pokebola_dourada" -> "POKÉBOLA DOURADA";
-      case "cura_status" -> "CURA DE STATUS";
-      case "evento" -> "EVENTO DA ROTA";
-      default -> resultado.idConteudo().replace('_', ' ').toUpperCase();
-    };
+    switch (resultado.idConteudo()) {
+      case "pocao":
+        return "POÇÃO";
+      case "super_pocao":
+        return "SUPER POÇÃO";
+      case "reviver":
+        return "REVIVER";
+      case "pokebola_dourada":
+        return "POKÉBOLA DOURADA";
+      case "cura_status":
+        return "CURA DE STATUS";
+      case "evento":
+        return "EVENTO DA ROTA";
+      default:
+        return resultado.idConteudo().replace('_', ' ').toUpperCase();
+    }
   }
 
   private static JPanel criarPainelPixel() {

@@ -1,11 +1,12 @@
 package br.com.roletakanto.app;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.Scanner;
-import java.util.function.Function;
 
 import br.com.roletakanto.controller.ControladorBatalha;
 import br.com.roletakanto.controller.ControladorPartida;
@@ -24,12 +25,13 @@ import br.com.roletakanto.model.PilhaItem;
 import br.com.roletakanto.model.Pokemon;
 import br.com.roletakanto.model.ResultadoBatalha;
 import br.com.roletakanto.model.ResultadoTurno;
+import br.com.roletakanto.model.ResultadoUsoItem;
 import br.com.roletakanto.model.StatusPokemon;
 import br.com.roletakanto.persistence.RepositorioPartidaArquivo;
 import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.util.FormatadorTexto;
 
-/** Ponto de entrada para testar a campanha pelo terminal. */
+/** Apresenta no terminal o menu, as rotas, a equipe e os combates da campanha. */
 public final class MainTerminal {
   private static final Path CAMINHO_SAVE = Path.of("saves", "partida-terminal.dat");
 
@@ -42,7 +44,7 @@ public final class MainTerminal {
     CatalogoJogo catalogo = new CatalogoJogo();
     controlador = new ControladorPartida(
         catalogo, new RepositorioPartidaArquivo(CAMINHO_SAVE), new Random());
-    var especies = catalogo.carregarEspecies();
+    Map<String, EspeciePokemon> especies = catalogo.carregarEspecies();
     iniciais = List.of(
         especies.get("bulbasaur"), especies.get("charmander"), especies.get("squirtle"));
   }
@@ -69,17 +71,23 @@ public final class MainTerminal {
 
       try {
         switch (lerOpcao(podeRetomar ? 3 : 2)) {
-          case 0 -> { return; }
-          case 1 -> {
+          case 0:
+            return;
+          case 1:
             System.out.println("\nEscolha seu Pokémon inicial.");
-            EspeciePokemon inicial = escolher(iniciais, MainTerminal::descreverEspecie);
+            EspeciePokemon inicial = escolherEspecie(iniciais);
             if (inicial == null) {
               continue;
             }
             controlador.novaPartida(inicial.getId());
-          }
-          case 2 -> controlador.continuarPartida();
-          case 3 -> { /* A partida em memória já está carregada. */ }
+            break;
+          case 2:
+            controlador.continuarPartida();
+            break;
+          case 3:
+            break;
+          default:
+            break;
         }
         jogar(controlador.getPartida());
       } catch (IllegalStateException erro) {
@@ -92,19 +100,27 @@ public final class MainTerminal {
     ControladorBatalha combate = new ControladorBatalha(partida);
     while (true) {
       try {
-        boolean continuar = switch (partida.getFase()) {
-          case ROTA -> mostrarRota(partida);
-          case ORGANIZACAO -> organizarEquipe(partida);
-          case BATALHA -> jogarTurno(partida, combate);
-          case DERROTA, VITORIA_FINAL -> {
+        boolean continuar;
+        switch (partida.getFase()) {
+          case ROTA:
+            continuar = mostrarRota(partida);
+            break;
+          case ORGANIZACAO:
+            continuar = organizarEquipe(partida);
+            break;
+          case BATALHA:
+            continuar = jogarTurno(partida, combate);
+            break;
+          case DERROTA:
+          case VITORIA_FINAL:
             mostrarResultado(partida);
-            yield false;
-          }
-          default -> {
+            continuar = false;
+            break;
+          default:
             System.out.println("Fase indisponível no terminal: " + partida.getFase());
-            yield false;
-          }
-        };
+            continuar = false;
+            break;
+        }
         if (!continuar) {
           return;
         }
@@ -133,13 +149,28 @@ public final class MainTerminal {
         """);
 
     switch (lerOpcao(6)) {
-      case 0 -> { return false; }
-      case 1 -> System.out.println(controlador.girarRoleta());
-      case 2 -> usarItemNaRota(partida);
-      case 3 -> mostrarEquipeEReserva(partida.getJogador());
-      case 4 -> controlador.navegarParaFase(FasePartida.ORGANIZACAO);
-      case 5 -> usarEventoOpcional();
-      case 6 -> salvar();
+      case 0:
+        return false;
+      case 1:
+        System.out.println(controlador.girarRoleta());
+        break;
+      case 2:
+        usarItemNaRota(partida);
+        break;
+      case 3:
+        mostrarEquipeEReserva(partida.getJogador());
+        break;
+      case 4:
+        controlador.navegarParaFase(FasePartida.ORGANIZACAO);
+        break;
+      case 5:
+        usarEventoOpcional();
+        break;
+      case 6:
+        salvar();
+        break;
+      default:
+        break;
     }
     return true;
   }
@@ -152,9 +183,14 @@ public final class MainTerminal {
         0. Voltar
         """);
     switch (lerOpcao(2)) {
-      case 1 -> System.out.println(controlador.usarEventoOpcional(EscolhaEventoRota.DESCANSO));
-      case 2 -> System.out.println(controlador.usarEventoOpcional(EscolhaEventoRota.SUPRIMENTOS));
-      default -> { }
+      case 1:
+        System.out.println(controlador.usarEventoOpcional(EscolhaEventoRota.DESCANSO));
+        break;
+      case 2:
+        System.out.println(controlador.usarEventoOpcional(EscolhaEventoRota.SUPRIMENTOS));
+        break;
+      default:
+        break;
     }
   }
 
@@ -172,9 +208,10 @@ public final class MainTerminal {
     }
 
     System.out.println("Escolha um Pokémon da equipe para usar o item.");
-    Pokemon alvo = escolher(jogador.getEquipe().listar(), MainTerminal::descreverPokemon);
+    Pokemon alvo = escolherPokemon(jogador.getEquipe().listar());
     if (alvo != null) {
-      var resultado = jogador.getMochila().usar(idItem, new ContextoUsoItem(partida, null, alvo));
+      ResultadoUsoItem resultado =
+          jogador.getMochila().usar(idItem, new ContextoUsoItem(partida, null, alvo));
       System.out.println(resultado.mensagem());
     }
   }
@@ -198,29 +235,38 @@ public final class MainTerminal {
     System.out.println("0. Voltar ao menu");
 
     switch (lerOpcao(podeVoltarParaRota ? 6 : 5)) {
-      case 0 -> { return false; }
-      case 1 -> {
+      case 0:
+        return false;
+      case 1:
         System.out.println("Escolha um Pokémon da reserva.");
-        Pokemon pokemon = escolher(jogador.getReserva().listar(), MainTerminal::descreverPokemon);
+        Pokemon pokemon = escolherPokemon(jogador.getReserva().listar());
         if (pokemon != null) {
           controlador.moverParaEquipe(pokemon.getId());
         }
-      }
-      case 2 -> {
+        break;
+      case 2:
         System.out.println("Escolha um Pokémon da equipe.");
-        Pokemon pokemon = escolher(jogador.getEquipe().listar(), MainTerminal::descreverPokemon);
+        pokemon = escolherPokemon(jogador.getEquipe().listar());
         if (pokemon != null) {
           controlador.moverParaReserva(pokemon.getId());
         }
-      }
-      case 3 -> escolherPrimeiro(jogador.getEquipe());
-      case 4 -> {
+        break;
+      case 3:
+        escolherPrimeiro(jogador.getEquipe());
+        break;
+      case 4:
         if (!podeVoltarParaRota || confirmar("Ainda há giros disponíveis. Começar a batalha?")) {
           controlador.confirmarBatalha();
         }
-      }
-      case 5 -> salvar();
-      case 6 -> controlador.navegarParaFase(FasePartida.ROTA);
+        break;
+      case 5:
+        salvar();
+        break;
+      case 6:
+        controlador.navegarParaFase(FasePartida.ROTA);
+        break;
+      default:
+        break;
     }
     return true;
   }
@@ -228,8 +274,13 @@ public final class MainTerminal {
   private void escolherPrimeiro(Equipe equipe) {
     System.out.println("Escolha o primeiro Pokémon apto da equipe.");
     List<Pokemon> membros = equipe.listar();
-    Pokemon primeiro = escolher(membros.stream().filter(Pokemon::estaApto).toList(),
-        MainTerminal::descreverPokemon);
+    List<Pokemon> aptos = new ArrayList<>();
+    for (Pokemon pokemon : membros) {
+      if (pokemon.estaApto()) {
+        aptos.add(pokemon);
+      }
+    }
+    Pokemon primeiro = escolherPokemon(aptos);
     if (primeiro != null) {
       equipe.trocarPosicao(0, membros.indexOf(primeiro));
     }
@@ -251,53 +302,70 @@ public final class MainTerminal {
         """);
 
     switch (lerOpcao(5)) {
-      case 0 -> { return false; }
-      case 1 -> {
+      case 0:
+        return false;
+      case 1:
         System.out.println("Escolha um golpe.");
-        Golpe golpe = escolher(ativo.getEspecie().getGolpes(), g -> descreverGolpe(batalha, ativo, g));
+        Golpe golpe = escolherGolpe(ativo.getEspecie().getGolpes(), batalha, ativo);
         if (golpe != null) {
           mostrarTurno(batalha, combate.executarGolpe(golpe.getId()));
         }
-      }
-      case 2 -> {
+        break;
+      case 2:
         PilhaItem pilha = escolherItem(partida);
         if (pilha != null) {
           mostrarTurno(batalha, combate.usarItem(pilha.getItem().getId()));
         }
-      }
-      case 3 -> {
+        break;
+      case 3:
         System.out.println("Escolha um substituto apto da equipe.");
-        List<Pokemon> substitutos = partida.getJogador().getEquipe().listar().stream()
-            .filter(batalha::podeTrocar).toList();
-        Pokemon substituto = escolher(substitutos, MainTerminal::descreverPokemon);
+        List<Pokemon> substitutos = new ArrayList<>();
+        for (Pokemon pokemon : partida.getJogador().getEquipe().listar()) {
+          if (batalha.podeTrocar(pokemon)) {
+            substitutos.add(pokemon);
+          }
+        }
+        Pokemon substituto = escolherPokemon(substitutos);
         if (substituto != null) {
           mostrarTurno(batalha, combate.trocarPokemon(substituto.getId()));
         }
-      }
-      case 4 -> {
+        break;
+      case 4:
         if (confirmar("Desistir encerra a campanha. Confirmar?")) {
           combate.desistir();
           System.out.println("Você desistiu da batalha.");
         }
-      }
-      case 5 -> salvar();
+        break;
+      case 5:
+        salvar();
+        break;
+      default:
+        break;
     }
     return true;
   }
 
   private static void mostrarTurno(Batalha batalha, ResultadoTurno turno) {
-    turno.mensagens().forEach(System.out::println);
+    for (String mensagem : turno.mensagens()) {
+      System.out.println(mensagem);
+    }
     if (turno.resultado() == ResultadoBatalha.VITORIA) {
       System.out.println("Insígnia conquistada: " + batalha.getLider().getInsignia().nome());
     }
   }
 
   private void mostrarResultado(Partida partida) {
-    System.out.println(partida.getFase() == FasePartida.VITORIA_FINAL
-        ? "\n=== Vitória! Você venceu a campanha. ==="
-        : "\n=== Derrota. A campanha terminou. ===");
-    List<String> insignias = partida.getInsignias().stream().map(Insignia::nome).toList();
-    System.out.println("Insígnias: " + (insignias.isEmpty() ? "nenhuma" : String.join(", ", insignias)));
+    if (partida.getFase() == FasePartida.VITORIA_FINAL) {
+      System.out.println("\n=== Vitória! Você venceu a campanha. ===");
+    } else {
+      System.out.println("\n=== Derrota. A campanha terminou. ===");
+    }
+    List<String> insignias = new ArrayList<>();
+    for (Insignia insignia : partida.getInsignias()) {
+      insignias.add(insignia.nome());
+    }
+    String textoInsignias = insignias.isEmpty() ? "nenhuma" : String.join(", ", insignias);
+    System.out.println("Insígnias: " + textoInsignias);
     System.out.println("1. Salvar resultado e voltar ao menu\n0. Voltar ao menu");
     if (lerOpcao(1) == 1) {
       salvar();
@@ -311,9 +379,13 @@ public final class MainTerminal {
 
   private PilhaItem escolherItem(Partida partida) {
     System.out.println("\nMochila");
-    List<PilhaItem> itens = partida.getJogador().getMochila().listar().stream()
-        .filter(pilha -> pilha.getItem().podeUsarEm(partida.getFase())).toList();
-    return escolher(itens, pilha -> "%s (x%d)".formatted(pilha.getItem().getNome(), pilha.getQuantidade()));
+    List<PilhaItem> itens = new ArrayList<>();
+    for (PilhaItem pilha : partida.getJogador().getMochila().listar()) {
+      if (pilha.getItem().podeUsarEm(partida.getFase())) {
+        itens.add(pilha);
+      }
+    }
+    return escolherItem(itens);
   }
 
   private static void mostrarEquipeEReserva(Jogador jogador) {
@@ -323,15 +395,17 @@ public final class MainTerminal {
 
   private static void mostrarPokemon(String grupo, List<Pokemon> membros) {
     System.out.println(grupo + (membros.isEmpty() ? " (vazia)" : ":"));
-    membros.forEach(pokemon -> System.out.println("  " + descreverPokemon(pokemon)));
+    for (Pokemon pokemon : membros) {
+      System.out.println("  " + descreverPokemon(pokemon));
+    }
   }
 
   private static String descreverEspecie(EspeciePokemon especie) {
-    return "%s (%s)".formatted(especie.getNome(), especie.getTipo());
+    return String.format("%s (%s)", especie.getNome(), especie.getTipo());
   }
 
   private static String descreverPokemon(Pokemon pokemon) {
-    return "%s | HP %s%s".formatted(descreverEspecie(pokemon.getEspecie()),
+    return String.format("%s | HP %s%s", descreverEspecie(pokemon.getEspecie()),
         FormatadorTexto.formatarHp(pokemon),
         pokemon.estaApto()
             ? (pokemon.getStatus() == StatusPokemon.NENHUM
@@ -341,7 +415,8 @@ public final class MainTerminal {
   }
 
   private static String descreverGolpe(Batalha batalha, Pokemon ativo, Golpe golpe) {
-    String descricao = "%s (%s, potência %d)".formatted(golpe.getNome(), golpe.getTipo(), golpe.getPotencia());
+    String descricao = String.format(
+        "%s (%s, potência %d)", golpe.getNome(), golpe.getTipo(), golpe.getPotencia());
     if (golpe.ehIlimitado()) {
       return descricao + " | ilimitado";
     }
@@ -352,17 +427,53 @@ public final class MainTerminal {
         + batalha.getUsosMaximos(ativo, golpe);
   }
 
-  private <T> T escolher(List<T> opcoes, Function<T, String> descrever) {
+  private EspeciePokemon escolherEspecie(List<EspeciePokemon> opcoes) {
+    List<String> descricoes = new ArrayList<>();
+    for (EspeciePokemon especie : opcoes) {
+      descricoes.add(descreverEspecie(especie));
+    }
+    int indice = escolherIndice(descricoes);
+    return indice < 0 ? null : opcoes.get(indice);
+  }
+
+  private Pokemon escolherPokemon(List<Pokemon> opcoes) {
+    List<String> descricoes = new ArrayList<>();
+    for (Pokemon pokemon : opcoes) {
+      descricoes.add(descreverPokemon(pokemon));
+    }
+    int indice = escolherIndice(descricoes);
+    return indice < 0 ? null : opcoes.get(indice);
+  }
+
+  private Golpe escolherGolpe(List<Golpe> opcoes, Batalha batalha, Pokemon ativo) {
+    List<String> descricoes = new ArrayList<>();
+    for (Golpe golpe : opcoes) {
+      descricoes.add(descreverGolpe(batalha, ativo, golpe));
+    }
+    int indice = escolherIndice(descricoes);
+    return indice < 0 ? null : opcoes.get(indice);
+  }
+
+  private PilhaItem escolherItem(List<PilhaItem> opcoes) {
+    List<String> descricoes = new ArrayList<>();
+    for (PilhaItem pilha : opcoes) {
+      descricoes.add(pilha.getItem().getNome() + " (x" + pilha.getQuantidade() + ")");
+    }
+    int indice = escolherIndice(descricoes);
+    return indice < 0 ? null : opcoes.get(indice);
+  }
+
+  private int escolherIndice(List<String> opcoes) {
     if (opcoes.isEmpty()) {
       System.out.println("Nenhuma opção disponível.");
-      return null;
+      return -1;
     }
     for (int i = 0; i < opcoes.size(); i++) {
-      System.out.printf("%d. %s%n", i + 1, descrever.apply(opcoes.get(i)));
+      System.out.printf("%d. %s%n", i + 1, opcoes.get(i));
     }
     System.out.println("0. Voltar");
     int opcao = lerOpcao(opcoes.size());
-    return opcao == 0 ? null : opcoes.get(opcao - 1);
+    return opcao == 0 ? -1 : opcao - 1;
   }
 
   private boolean confirmar(String pergunta) {
@@ -376,12 +487,11 @@ public final class MainTerminal {
       System.out.print("> ");
       System.out.flush();
       try {
-        int opcao = Integer.parseInt(entrada.nextLine().strip());
+        int opcao = Integer.parseInt(entrada.nextLine().trim());
         if (opcao >= 0 && opcao <= maximo) {
           return opcao;
         }
-      } catch (NumberFormatException erro) {
-        // O aviso abaixo também atende números fora do intervalo.
+      } catch (NumberFormatException ignored) {
       }
       System.out.printf("Digite um número de 0 a %d.%n", maximo);
     }

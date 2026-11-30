@@ -6,6 +6,7 @@ import br.com.roletakanto.model.Golpe;
 import br.com.roletakanto.model.Pokemon;
 import br.com.roletakanto.model.TipoPokemon;
 
+/** Calcula dano e efetividade de golpes usando atributos e tipos. */
 public final class CalculadoraDano implements Serializable {
   private static final long serialVersionUID = 1L;
 
@@ -32,40 +33,57 @@ public final class CalculadoraDano implements Serializable {
       return 1.0;
     }
 
-    return switch (atacante) {
-      case FOGO -> switch (defensor) {
-        case PLANTA -> 2.0;
-        case FOGO, AGUA, ROCHA -> 0.5;
-        default -> 1.0;
-      };
-      case AGUA -> switch (defensor) {
-        case FOGO, ROCHA -> 2.0;
-        case AGUA, PLANTA -> 0.5;
-        default -> 1.0;
-      };
-      case PLANTA -> switch (defensor) {
-        case AGUA, ROCHA -> 2.0;
-        case FOGO, PLANTA, VOADOR -> 0.5;
-        default -> 1.0;
-      };
-      case ELETRICO -> switch (defensor) {
-        case AGUA, VOADOR -> 2.0;
-        case PLANTA, ELETRICO -> 0.5;
-        default -> 1.0;
-      };
-      case ROCHA -> switch (defensor) {
-        case FOGO, VOADOR -> 2.0;
-        case ROCHA -> 0.5;
-        default -> 1.0;
-      };
-      case VOADOR -> switch (defensor) {
-        case PLANTA -> 2.0;
-        default -> 1.0;
-      };
-      case NORMAL -> switch (defensor) {
-        case ROCHA -> 0.5;
-        default -> 1.0;
-      };
-    };
+    switch (atacante) {
+      case FOGO:
+        if (defensor == TipoPokemon.PLANTA) {
+          return 2.0;
+        }
+        if (defensor == TipoPokemon.FOGO
+            || defensor == TipoPokemon.AGUA
+            || defensor == TipoPokemon.ROCHA) {
+          return 0.5;
+        }
+        return 1.0;
+      case AGUA:
+        if (defensor == TipoPokemon.FOGO || defensor == TipoPokemon.ROCHA) {
+          return 2.0;
+        }
+        if (defensor == TipoPokemon.AGUA || defensor == TipoPokemon.PLANTA) {
+          return 0.5;
+        }
+        return 1.0;
+      case PLANTA:
+        if (defensor == TipoPokemon.AGUA || defensor == TipoPokemon.ROCHA) {
+          return 2.0;
+        }
+        if (defensor == TipoPokemon.FOGO
+            || defensor == TipoPokemon.PLANTA
+            || defensor == TipoPokemon.VOADOR) {
+          return 0.5;
+        }
+        return 1.0;
+      case ELETRICO:
+        if (defensor == TipoPokemon.AGUA || defensor == TipoPokemon.VOADOR) {
+          return 2.0;
+        }
+        if (defensor == TipoPokemon.PLANTA || defensor == TipoPokemon.ELETRICO) {
+          return 0.5;
+        }
+        return 1.0;
+      case ROCHA:
+        if (defensor == TipoPokemon.FOGO || defensor == TipoPokemon.VOADOR) {
+          return 2.0;
+        }
+        if (defensor == TipoPokemon.ROCHA) {
+          return 0.5;
+        }
+        return 1.0;
+      case VOADOR:
+        return defensor == TipoPokemon.PLANTA ? 2.0 : 1.0;
+      case NORMAL:
+        return defensor == TipoPokemon.ROCHA ? 0.5 : 1.0;
+      default:
+        return 1.0;
+    }
   }
 }

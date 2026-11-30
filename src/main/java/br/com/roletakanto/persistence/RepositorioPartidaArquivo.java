@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
+/** Persiste uma partida serializada em arquivo com substituição atômica. */
 public final class RepositorioPartidaArquivo implements RepositorioPartida {
   private final Path caminho;
 

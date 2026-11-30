@@ -5,12 +5,18 @@ import java.awt.GridLayout;
 import java.util.List;
 
 import javax.swing.JPanel;
+import javax.swing.JButton;
 
 import br.com.roletakanto.controller.ControladorBatalha;
 import br.com.roletakanto.controller.ControladorPartida;
 import br.com.roletakanto.model.FasePartida;
+import br.com.roletakanto.model.LiderGinasio;
+import br.com.roletakanto.model.Partida;
+import br.com.roletakanto.model.Pokemon;
+import br.com.roletakanto.model.Rota;
 import br.com.roletakanto.model.ResultadoBatalha;
 import br.com.roletakanto.model.ResultadoTurno;
+import br.com.roletakanto.model.ResultadoUsoItem;
 import br.com.roletakanto.persistence.RepositorioPartida;
 import br.com.roletakanto.service.CatalogoJogo;
 
@@ -83,45 +89,62 @@ final class FluxoCampanha {
 
   void continuar() {
     controlador.continuarPartida(perfil);
-    var partida = controlador.getPartida();
+    Partida partida = controlador.getPartida();
     rota.conectar(controlador);
     switch (partida.getFase()) {
-      case ROTA -> mostrarRota();
-      case ORGANIZACAO -> {
+      case ROTA:
+        mostrarRota();
+        break;
+      case ORGANIZACAO:
         tocarRota();
         mostrarEquipe();
-      }
-      case BATALHA -> mostrarBatalha();
-      case DERROTA, VITORIA_FINAL -> {
+        break;
+      case BATALHA:
+        mostrarBatalha();
+        break;
+      case DERROTA:
+      case VITORIA_FINAL:
         boolean ganhou = partida.getFase() == FasePartida.VITORIA_FINAL;
         resultado.apresentar(partida, partida.getLiderAtual(),
             new ResultadoTurno(List.of(), ganhou ? ResultadoBatalha.VITORIA : ResultadoBatalha.DERROTA, null));
         audio.tocar(ganhou ? AudioJogo.Trilha.VITORIA : AudioJogo.Trilha.DERROTA);
         navegador.mostrar("resultado");
-      }
-      default -> throw new IllegalStateException("A fase gravada não está disponível na campanha.");
+        break;
+      default:
+        throw new IllegalStateException("A fase gravada não está disponível na campanha.");
     }
   }
 
   void voltar() {
     switch (navegador.getTelaAtual()) {
-      case "mochila" -> mochila.voltar();
-      case "evento" -> evento.voltar();
-      case "troca" -> retornarAoCombate();
-      case "rota" -> {
+      case "mochila":
+        mochila.voltar();
+        break;
+      case "evento":
+        evento.voltar();
+        break;
+      case "troca":
+        retornarAoCombate();
+        break;
+      case "rota":
         if (!rota.estaGirando()) {
           voltarAoMenu();
         }
-      }
-      case "equipe" -> {
-        var partida = controlador.getPartida();
+        break;
+      case "equipe":
+        Partida partida = controlador.getPartida();
         if (partida.getFase() == FasePartida.ROTA || partida.getRotaAtual().temGiroDisponivel()) {
           voltarDaEquipe();
         } else {
           voltarAoMenu();
         }
-      }
-      case "batalha", "resultado" -> voltarAoMenu();
+        break;
+      case "batalha":
+      case "resultado":
+        voltarAoMenu();
+        break;
+      default:
+        break;
     }
   }
 
@@ -186,8 +209,8 @@ final class FluxoCampanha {
   }
 
   private void mostrarBatalha() {
-    var partida = controlador.getPartida();
-    var lider = partida.getBatalhaAtual().getLider();
+    Partida partida = controlador.getPartida();
+    LiderGinasio lider = partida.getBatalhaAtual().getLider();
     batalha.conectar(partida, new ControladorBatalha(partida), turno -> {
       resultado.apresentar(partida, lider, turno);
       audio.resultado(turno.resultado() == ResultadoBatalha.VITORIA);
@@ -200,13 +223,21 @@ final class FluxoCampanha {
   private void abrirMochilaRota() {
     audio.efeito(AudioJogo.Efeito.ABRIR);
     mochila.abrir(controlador.getPartida(), (id, alvo) -> {
-      var uso = controlador.usarItemNaRota(id, alvo);
+      ResultadoUsoItem uso = controlador.usarItemNaRota(id, alvo);
       if (uso.sucesso()) {
-        audio.efeito(switch (id) {
-          case CatalogoJogo.ID_REVIVER -> AudioJogo.Efeito.REVIVER;
-          case CatalogoJogo.ID_POKEBOLA_DOURADA -> AudioJogo.Efeito.ITEM;
-          default -> AudioJogo.Efeito.CURA;
-        });
+        AudioJogo.Efeito efeito;
+        switch (id) {
+          case CatalogoJogo.ID_REVIVER:
+            efeito = AudioJogo.Efeito.REVIVER;
+            break;
+          case CatalogoJogo.ID_POKEBOLA_DOURADA:
+            efeito = AudioJogo.Efeito.ITEM;
+            break;
+          default:
+            efeito = AudioJogo.Efeito.CURA;
+            break;
+        }
+        audio.efeito(efeito);
         salvar();
       }
       rota.mostrarMensagem(uso.mensagem(), !uso.sucesso());
@@ -225,7 +256,7 @@ final class FluxoCampanha {
   }
 
   private void abrirEvento() {
-    var area = controlador.getPartida().getRotaAtual();
+    Rota area = controlador.getPartida().getRotaAtual();
     audio.efeito(AudioJogo.Efeito.EVENTO);
     evento.abrir(area, escolha -> {
       String resposta = controlador.usarEventoOpcional(escolha);
@@ -247,9 +278,9 @@ final class FluxoCampanha {
     troca.add(EstiloJogo.faixa("ESCOLHA UM POKÉMON DA EQUIPE", 18), BorderLayout.NORTH);
     JPanel opcoes = new JPanel(new GridLayout(0, 1, 8, 8));
     opcoes.setOpaque(false);
-    var visuais = new VisualPokemon();
-    for (var pokemon : batalha.trocasDisponiveis()) {
-      var botao = EstiloJogo.criarBotao(pokemon.getEspecie().getNome() + " · HP "
+    VisualPokemon visuais = new VisualPokemon();
+    for (Pokemon pokemon : batalha.trocasDisponiveis()) {
+      JButton botao = EstiloJogo.criarBotao(pokemon.getEspecie().getNome() + " · HP "
           + pokemon.getHpAtual() + "/" + pokemon.getHpMaximo(), true);
       botao.setIcon(visuais.carregarIcone(pokemon.getEspecie().getId(), 52, 52));
       botao.addActionListener(acao -> {
@@ -262,7 +293,7 @@ final class FluxoCampanha {
       opcoes.add(botao);
     }
     troca.add(opcoes, BorderLayout.CENTER);
-    var voltar = EstiloJogo.criarBotao("VOLTAR", false);
+    JButton voltar = EstiloJogo.criarBotao("VOLTAR", false);
     voltar.addActionListener(acao -> retornarAoCombate());
     troca.add(voltar, BorderLayout.SOUTH);
     troca.revalidate();
