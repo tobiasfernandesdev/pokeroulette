@@ -1,10 +1,12 @@
 package br.com.roletakanto.service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import br.com.roletakanto.model.EspeciePokemon;
 import br.com.roletakanto.model.Golpe;
@@ -23,6 +25,7 @@ import br.com.roletakanto.model.item.PokebolaDourada;
 import br.com.roletakanto.model.item.Reviver;
 import br.com.roletakanto.model.item.SuperPocao;
 
+/** Monta e valida os dados estáticos de espécies, itens, rotas e líderes. */
 public final class CatalogoJogo {
   public static final String ID_POCAO = "pocao";
   public static final String ID_SUPER_POCAO = "super_pocao";
@@ -38,7 +41,6 @@ public final class CatalogoJogo {
   private static final int PESO_EVENTO = 15;
   private static final int PESO_CURA_STATUS = 5;
 
-  /** Retorna as 15 espécies capturáveis e as 8 exclusivas dos líderes[cite: 15, 69]. */
   public Map<String, EspeciePokemon> carregarEspecies() {
     Map<String, EspeciePokemon> especies = new LinkedHashMap<>();
 
@@ -86,7 +88,6 @@ public final class CatalogoJogo {
     return rotas;
   }
 
-  /** Cria os quatro líderes e suas equipes fixas[cite: 16, 69]. */
   public List<LiderGinasio> criarLideres() {
     Map<String, EspeciePokemon> especies = carregarEspecies();
     return List.of(
@@ -121,12 +122,15 @@ public final class CatalogoJogo {
         new CuraStatus(ID_CURA_STATUS, "Cura de Status"));
   }
 
-  /** Confere quantidades, IDs e pesos definidos pelo manual. */
   public void validarCatalogo() {
     if (carregarEspecies().size() != 23) {
       throw new IllegalStateException("O catálogo deve conter 23 espécies.");
     }
-    if (criarItens().stream().map(Item::getId).distinct().count() != 5) {
+    Set<String> idsItens = new HashSet<>();
+    for (Item item : criarItens()) {
+      idsItens.add(item.getId());
+    }
+    if (idsItens.size() != 5) {
       throw new IllegalStateException("Os itens devem possuir IDs únicos.");
     }
     List<Rota> rotas = criarRotas(new Random(0));
@@ -151,19 +155,26 @@ public final class CatalogoJogo {
   }
 
   private Golpe golpeEspecial(TipoPokemon tipo) {
-    return switch (tipo) {
-      case FOGO -> new Golpe("ataque_fogo", "Ataque de Fogo", tipo, 20, 3);
-      case AGUA -> new Golpe("ataque_agua", "Ataque de Água", tipo, 20, 3);
-      case PLANTA ->
-          new Golpe(
-              "ataque_planta", "Ataque de Planta", tipo, 20, 3, StatusPokemon.ENVENENADO, 25);
-      case ELETRICO ->
-          new Golpe(
-              "ataque_eletrico", "Ataque Elétrico", tipo, 20, 3, StatusPokemon.PARALISADO, 25);
-      case ROCHA -> new Golpe("ataque_rocha", "Ataque de Rocha", tipo, 20, 3);
-      case NORMAL -> new Golpe("ataque_normal", "Ataque Normal", tipo, 20, 3);
-      case VOADOR -> new Golpe("ataque_voador", "Ataque Voador", tipo, 20, 3);
-    };
+    switch (tipo) {
+      case FOGO:
+        return new Golpe("ataque_fogo", "Ataque de Fogo", tipo, 20, 3);
+      case AGUA:
+        return new Golpe("ataque_agua", "Ataque de Água", tipo, 20, 3);
+      case PLANTA:
+        return new Golpe(
+            "ataque_planta", "Ataque de Planta", tipo, 20, 3, StatusPokemon.ENVENENADO, 25);
+      case ELETRICO:
+        return new Golpe(
+            "ataque_eletrico", "Ataque Elétrico", tipo, 20, 3, StatusPokemon.PARALISADO, 25);
+      case ROCHA:
+        return new Golpe("ataque_rocha", "Ataque de Rocha", tipo, 20, 3);
+      case NORMAL:
+        return new Golpe("ataque_normal", "Ataque Normal", tipo, 20, 3);
+      case VOADOR:
+        return new Golpe("ataque_voador", "Ataque Voador", tipo, 20, 3);
+      default:
+        throw new IllegalArgumentException("Tipo de Pokémon inválido: " + tipo);
+    }
   }
 
   private Rota rota(
@@ -185,7 +196,7 @@ public final class CatalogoJogo {
         new SegmentoRoleta(TipoResultadoRoleta.ITEM, ID_POKEBOLA_DOURADA, PESO_POKEBOLA_DOURADA));
     segmentos.add(
         new SegmentoRoleta(TipoResultadoRoleta.ITEM, ID_CURA_STATUS, PESO_CURA_STATUS));
-    // O serviço que aplicar o resultado escolherá CENTRO, RECOMPENSA ou CAMINHO_VAZIO em partes iguais[cite: 15, 69].
+
     segmentos.add(new SegmentoRoleta(TipoResultadoRoleta.EVENTO, "evento", PESO_EVENTO));
     return new Rota(id, nome, new Roleta(segmentos, random), idLider);
   }
@@ -216,7 +227,10 @@ public final class CatalogoJogo {
 
   private void validarPesosDasRotas(List<Rota> rotas) {
     for (Rota rota : rotas) {
-      int total = rota.getRoleta().getSegmentos().stream().mapToInt(SegmentoRoleta::peso).sum();
+      int total = 0;
+      for (SegmentoRoleta segmento : rota.getRoleta().getSegmentos()) {
+        total += segmento.peso();
+      }
       if (total != 100) {
         throw new IllegalStateException("Os pesos de " + rota.getNome() + " devem somar 100.");
       }

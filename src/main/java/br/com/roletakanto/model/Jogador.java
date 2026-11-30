@@ -37,6 +37,8 @@ public final class Jogador implements Serializable {
   }
 
   public void restaurarEquipeNoCentro() {
-    equipe.listar().forEach(Pokemon::restaurarParaCentro);
+    for (Pokemon pokemon : equipe.listar()) {
+      pokemon.restaurarParaCentro();
+    }
   }
 }

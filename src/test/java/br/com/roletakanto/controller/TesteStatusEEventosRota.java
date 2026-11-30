@@ -19,6 +19,7 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifica efeitos de status e eventos opcionais de rota. */
 class TesteStatusEEventosRota {
   @TempDir Path pastaTemp;
 

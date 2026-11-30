@@ -19,6 +19,7 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Exercita trocas, itens, desistência e desfechos de batalha. */
 class TesteCenariosBatalha {
 
   private CatalogoJogo catalogo;
@@ -36,7 +37,7 @@ class TesteCenariosBatalha {
     ControladorBatalha cb = new ControladorBatalha();
 
     cp.novaPartida(idInicial);
-    // Adiciona um segundo Pokémon apto para garantir o cenário de troca
+
     cp.getPartida()
         .getJogador()
         .getEquipe()

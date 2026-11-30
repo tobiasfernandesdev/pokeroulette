@@ -29,7 +29,6 @@ public final class VisualPokemon {
     return carregarRecurso("/assets/leaders/" + idLider + ".png", largura, altura);
   }
 
-  /** O ID do item é o mesmo usado pela mochila: por exemplo, "super_pocao". */
   public ImageIcon carregarItem(String idItem, int largura, int altura) {
     String arquivo = "cura_status".equals(idItem) ? "pocao" : idItem;
     return carregarRecurso("/assets/items/" + arquivo + ".png", largura, altura);
@@ -39,16 +38,20 @@ public final class VisualPokemon {
     return carregarRecurso("/assets/backgrounds/" + idCenario + ".png", largura, altura);
   }
 
-  /** A roleta escolhe a pasta pela categoria; eventos continuam representados por texto. */
   public ImageIcon carregarPremio(TipoResultadoRoleta tipo, String id, int tamanho) {
     if (tipo == null) {
       return null;
     }
-    return switch (tipo) {
-      case POKEMON -> carregarIcone(id, tamanho, tamanho);
-      case ITEM -> carregarItem(id, tamanho, tamanho);
-      case EVENTO -> null;
-    };
+    switch (tipo) {
+      case POKEMON:
+        return carregarIcone(id, tamanho, tamanho);
+      case ITEM:
+        return carregarItem(id, tamanho, tamanho);
+      case EVENTO:
+        return null;
+      default:
+        return null;
+    }
   }
 
   private ImageIcon carregarRecurso(String caminho, int largura, int altura) {
@@ -67,9 +70,6 @@ public final class VisualPokemon {
         return null;
       }
 
-      // Alguns sprites vêm numa tela transparente muito maior que o personagem.
-      // Tiramos só essa sobra ao desenhar, para a miniatura não ficar minúscula.
-      // O PNG no projeto permanece intacto; cenários mantêm suas dimensões originais.
       if (!caminho.startsWith("/assets/backgrounds/")) {
         original = semMargensTransparentes(original);
       }

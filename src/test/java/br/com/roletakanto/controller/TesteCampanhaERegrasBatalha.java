@@ -29,6 +29,7 @@ import br.com.roletakanto.service.CalculadoraDano;
 import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.service.SeletorAcaoIA;
 
+/** Verifica regras de golpes e a progressão de uma campanha completa. */
 class TesteCampanhaERegrasBatalha {
 
   @TempDir Path pastaTemp;
@@ -115,7 +116,7 @@ class TesteCampanhaERegrasBatalha {
         new ControladorPartida(
             catalogo,
             new RepositorioPartidaArquivo(pastaTemp.resolve("primeiro-ginasio.dat")),
-            new Random(159L)); // Super Poção e Oddish nos dois giros iniciais.
+            new Random(159L));
     campanha.novaPartida("charmander");
 
     assertTrue(campanha.girarRoletaComResultado().sucesso());
@@ -187,7 +188,7 @@ class TesteCampanhaERegrasBatalha {
       }
 
       if (partida.getFase() == FasePartida.DERROTA) {
-        // Se o inicial sozinho perder em alguma seed, valida o bloqueio pós-derrota
+
         assertFalse(partida.podeContinuar());
         assertThrows(IllegalStateException.class, controladorPartida::confirmarBatalha);
         return;

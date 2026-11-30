@@ -10,7 +10,6 @@ public final class Mochila implements Serializable {
 
     private final List<PilhaItem> pilhas = new ArrayList<>();
 
-    /** Retorna uma lista que nao permite alterar a estrutura da mochila. */
     public List<PilhaItem> listar() {
         return List.copyOf(pilhas);
     }
@@ -24,16 +23,14 @@ public final class Mochila implements Serializable {
             return null;
         }
 
-        return pilhas.stream()
-                .filter(pilha -> pilha.getItem().getId().equals(idItem))
-                .findFirst()
-                .orElse(null);
+        for (PilhaItem pilha : pilhas) {
+            if (pilha.getItem().getId().equals(idItem)) {
+                return pilha;
+            }
+        }
+        return null;
     }
 
-    /**
-     * Verifica se a quantidade inteira cabe na mochila. A operacao de adicao
-     * e atomica: ou adiciona tudo, ou nao altera nada.
-     */
     public boolean podeAdicionar(Item item, int quantidade) {
         if (item == null || quantidade <= 0) {
             return false;
@@ -88,7 +85,6 @@ public final class Mochila implements Serializable {
         return pilha != null && pilha.getQuantidade() >= quantidade;
     }
 
-    /** Usa uma unidade somente se o efeito do item for aplicado com sucesso. */
     public ResultadoUsoItem usar(String idItem, ContextoUsoItem contexto) {
         if (contexto == null || contexto.partida() == null) {
             return new ResultadoUsoItem(false, "Contexto de uso invalido.");

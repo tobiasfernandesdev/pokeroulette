@@ -1,6 +1,6 @@
 package br.com.roletakanto.app;
 
-/** Inicializa o aplicativo. A composição real de serviços será feita nesta classe. */
+/** Mantém um nome alternativo para iniciar o jogo pelo terminal. */
 public final class RoletaKantoApp {
   private RoletaKantoApp() {}
 

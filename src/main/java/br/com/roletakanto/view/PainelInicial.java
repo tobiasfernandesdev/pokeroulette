@@ -64,7 +64,6 @@ public final class PainelInicial extends JPanel {
         rodape.add(confirmar, BorderLayout.EAST);
         controles.add(rodape, BorderLayout.SOUTH);
 
-        // O título faz parte do MP4. As escolhas ficam no espaço livre abaixo dele.
         fundo.posicionarControles(controles, 0.69);
     }
 
@@ -90,7 +89,6 @@ public final class PainelInicial extends JPanel {
                 confirmar.setEnabled(true);
             });
 
-            // O grupo mantém um único Pokémon selecionado por vez.
             selecao.add(botao);
             botoesIniciais.add(botao);
         }

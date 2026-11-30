@@ -37,10 +37,24 @@ enum CenarioPixel {
         g.fillRect(pontos.nextInt(LARGURA), pontos.nextInt(ALTURA), 1 + i % 3, 1);
       }
       switch (name()) {
-        case "CAMPO", "BOSQUE", "PLANTA" -> desenharVegetacao(g, sombra, luz);
-        case "CAVERNA", "ROCHA" -> desenharRochas(g, sombra, luz);
-        case "TORRE", "ELETRICO" -> desenharInterior(g, sombra, luz);
-        case "AGUA" -> desenharAgua(g, sombra, luz);
+        case "CAMPO":
+        case "BOSQUE":
+        case "PLANTA":
+          desenharVegetacao(g, sombra, luz);
+          break;
+        case "CAVERNA":
+        case "ROCHA":
+          desenharRochas(g, sombra, luz);
+          break;
+        case "TORRE":
+        case "ELETRICO":
+          desenharInterior(g, sombra, luz);
+          break;
+        case "AGUA":
+          desenharAgua(g, sombra, luz);
+          break;
+        default:
+          break;
       }
     } finally {
       g.dispose();
@@ -48,21 +62,29 @@ enum CenarioPixel {
   }
 
   static CenarioPixel daRota(String id) {
-    return switch (id) {
-      case "caverna" -> CAVERNA;
-      case "rota_2" -> BOSQUE;
-      case "torre_pokemon" -> TORRE;
-      default -> CAMPO;
-    };
+    switch (id) {
+      case "caverna":
+        return CAVERNA;
+      case "rota_2":
+        return BOSQUE;
+      case "torre_pokemon":
+        return TORRE;
+      default:
+        return CAMPO;
+    }
   }
 
   static CenarioPixel doLider(String id) {
-    return switch (id) {
-      case "misty" -> AGUA;
-      case "lt_surge" -> ELETRICO;
-      case "erika" -> PLANTA;
-      default -> ROCHA;
-    };
+    switch (id) {
+      case "misty":
+        return AGUA;
+      case "lt_surge":
+        return ELETRICO;
+      case "erika":
+        return PLANTA;
+      default:
+        return ROCHA;
+    }
   }
 
   private void desenharVegetacao(Graphics2D g, int sombra, int luz) {

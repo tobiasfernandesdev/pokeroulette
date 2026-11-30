@@ -1,7 +1,6 @@
 package br.com.roletakanto.service;
 
 import java.io.Serializable;
-import java.util.Comparator;
 import java.util.List;
 
 import br.com.roletakanto.model.AcaoBatalha;
@@ -9,6 +8,7 @@ import br.com.roletakanto.model.Batalha;
 import br.com.roletakanto.model.Golpe;
 import br.com.roletakanto.model.Pokemon;
 
+/** Escolhe golpes e trocas para as equipes controladas pelos líderes. */
 public final class SeletorAcaoIA implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -29,13 +29,14 @@ public final class SeletorAcaoIA implements Serializable {
 
         Pokemon ativoIA = batalha.getAtivoLider();
         Pokemon ativoJogador = batalha.obterAtivoJogador();
-        
+
         if(ativoIA == null || !ativoIA.estaApto()) {
-            return batalha.getEquipeLider().stream()
-            .filter(Pokemon::estaApto)
-            .findFirst()
-            .map(pokemon -> AcaoBatalha.troca(pokemon.getId()))
-            .orElse(AcaoBatalha.desistir());
+            for (Pokemon pokemon : batalha.getEquipeLider()) {
+                if (pokemon.estaApto()) {
+                    return AcaoBatalha.troca(pokemon.getId());
+                }
+            }
+            return AcaoBatalha.desistir();
         }
 
         Golpe golpeEscolhido = escolherGolpe(ativoIA, ativoJogador);
@@ -60,8 +61,15 @@ public final class SeletorAcaoIA implements Serializable {
             return golpes.get(0);
         }
 
-        return golpes.stream()
-        .max(Comparator.comparingInt(golpe->calculadora.calcular(ataPokemon, defPokemon, golpe)))
-        .orElse(golpes.get(0));
+        Golpe melhorGolpe = null;
+        int maiorDano = Integer.MIN_VALUE;
+        for (Golpe golpe : golpes) {
+            int dano = calculadora.calcular(ataPokemon, defPokemon, golpe);
+            if (melhorGolpe == null || dano > maiorDano) {
+                melhorGolpe = golpe;
+                maiorDano = dano;
+            }
+        }
+        return melhorGolpe;
     }
 }

@@ -8,6 +8,7 @@ import br.com.roletakanto.model.ResultadoBatalha;
 import br.com.roletakanto.model.ResultadoTurno;
 import br.com.roletakanto.view.PainelBatalha;
 
+/** Encaminha as ações do usuário ao motor da batalha atual. */
 public final class ControladorBatalha {
 
   private Partida partida;
