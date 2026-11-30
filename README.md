@@ -1,6 +1,6 @@
 # Roleta Kanto
 
-Roleta Kanto é um jogo acadêmico inspirado na primeira geração de Pokémon. A interface gráfica da campanha é iniciada pela classe `br.com.roletakanto.app.Main`. A versão de terminal continua disponível pela classe `br.com.roletakanto.app.MainTerminal`.
+Roleta Kanto é um jogo acadêmico inspirado na primeira geração de Pokémon. A campanha é iniciada pela interface gráfica da classe `br.com.roletakanto.app.Main`.
 
 ## Requisitos
 
@@ -39,17 +39,6 @@ mvn -q compile javafx:run
 
 Também é possível executar `Main.java` diretamente pela IDE. O projeto usa Swing para as telas e JavaFX para reproduzir os vídeos.
 
-### Campanha pelo terminal
-
-Para jogar sem abrir janelas, execute `MainTerminal`:
-
-```powershell
-mvn -q compile
-java -cp target/classes br.com.roletakanto.app.MainTerminal
-```
-
-O menu permite iniciar uma campanha, carregar uma gravação ou retomar a partida em memória. Durante a campanha, cada rota oferece dois giros, um evento opcional e opções para administrar itens, equipe e reserva. A gravação do terminal fica em `saves/partida-terminal.dat`.
-
 ### Perfil Maven da interface gráfica
 
 ```powershell
@@ -64,7 +53,7 @@ Os sprites, ícones e vídeos ficam em `src/main/resources/assets`. As fontes e 
 
 Cada rota oferece dois giros. O primeiro caminho inclui Oddish como opção de equipe contra Brock. Golpes básicos têm usos ilimitados; golpes especiais do jogador têm até 10 usos por Pokémon, enquanto os líderes mantêm o limite definido para cada golpe. Os ataques dos líderes causam 65% do dano calculado.
 
-Golpes de Planta podem envenenar e golpes Elétricos podem paralisar, cada um com 25% de chance. Pokémon envenenados perdem 5% do HP máximo ao fim de cada turno, e os paralisados podem perder a ação. A Cura de Status remove essas condições; os Centros Pokémon também as removem ao restaurar a equipe. Cada rota oferece um evento opcional, usado uma vez: descanso restaura equipe e reserva; suprimentos entrega uma Super Poção.
+Golpes de Planta podem envenenar e golpes Elétricos podem paralisar, cada um com 25% de chance. Pokémon envenenados perdem 5% do HP máximo ao fim de cada turno, e os paralisados podem perder a ação. A Cura de Status remove essas condições; os Centros Pokémon também as removem ao restaurar a equipe. Vitórias de ginásio não restauram HP nem revivem Pokémon; cada rota oferece um evento opcional, usado uma vez: descanso restaura equipe e reserva, e suprimentos entrega uma Super Poção. O Reviver recupera metade do HP máximo e permite escolher qual Pokémon desmaiado da equipe reviver.
 
 ### Compilar e rodar os testes
 
@@ -84,7 +73,7 @@ pokeroulette/
 └── src/
     ├── main/
     │   ├── java/br/com/roletakanto/
-    │   │   ├── app/          # pontos de entrada gráfico e terminal
+    │   │   ├── app/          # entrada da aplicação
     │   │   ├── controller/   # comandos e coordenação do domínio
     │   │   ├── model/        # estado e regras da campanha
     │   │   │   └── item/     # itens e efeitos específicos

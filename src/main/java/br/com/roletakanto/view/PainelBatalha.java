@@ -203,10 +203,14 @@ public final class PainelBatalha extends JPanel {
   }
 
   String usarItem(String id) {
+    return usarItem(id, null);
+  }
+
+  String usarItem(String id, String idPokemon) {
     Mochila inventario = partida.getJogador().getMochila();
     PilhaItem antes = inventario.obterPilhaPorId(id);
     int quantidade = antes == null ? 0 : antes.getQuantidade();
-    ResultadoTurno turno = executar(() -> controlador.usarItem(id));
+    ResultadoTurno turno = executar(() -> controlador.usarItem(id, idPokemon));
     PilhaItem depois = inventario.obterPilhaPorId(id);
     if (quantidade > (depois == null ? 0 : depois.getQuantidade())) {
       audio.efeito(CatalogoJogo.ID_REVIVER.equals(id) ? AudioJogo.Efeito.REVIVER : AudioJogo.Efeito.CURA);
