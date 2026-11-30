@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 
@@ -22,6 +23,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.Timer;
 
 import br.com.roletakanto.model.FasePartida;
+import br.com.roletakanto.model.Item;
 import br.com.roletakanto.model.Partida;
 import br.com.roletakanto.model.PilhaItem;
 import br.com.roletakanto.model.Pokemon;
@@ -67,7 +69,8 @@ final class MochilaVisual extends JPanel {
       public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
           boolean selecionado, boolean foco) {
         super.getListCellRendererComponent(lista, valor, indice, selecionado, foco);
-        if (valor instanceof PilhaItem pilha) {
+        if (valor instanceof PilhaItem) {
+          PilhaItem pilha = (PilhaItem) valor;
           setText(pilha.getItem().getNome() + "  ×" + pilha.getQuantidade());
           setIcon(visuais.carregarItem(pilha.getItem().getId(), 32, 32));
           setFont(EstiloJogo.fonte(Font.BOLD, 13));
@@ -104,7 +107,8 @@ final class MochilaVisual extends JPanel {
       public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
           boolean selecionado, boolean foco) {
         super.getListCellRendererComponent(lista, valor, indice, selecionado, foco);
-        if (valor instanceof Pokemon pokemon) {
+        if (valor instanceof Pokemon) {
+          Pokemon pokemon = (Pokemon) valor;
           setText(pokemon.getEspecie().getNome() + " · HP " + FormatadorTexto.formatarHp(pokemon));
           setIcon(visuais.carregarIcone(pokemon.getEspecie().getId(), 26, 26));
         }
@@ -155,7 +159,7 @@ final class MochilaVisual extends JPanel {
   private void carregarItens(String id) {
     atualizando = true;
     List<PilhaItem> pilhas = partida.getJogador().getMochila().listar();
-    itens.setListData(pilhas.toArray(PilhaItem[]::new));
+    itens.setListData(pilhas.toArray(new PilhaItem[0]));
     for (int i = 0; i < pilhas.size(); i++) {
       if (pilhas.get(i).getItem().getId().equals(id)) {
         itens.setSelectedIndex(i);
@@ -181,19 +185,31 @@ final class MochilaVisual extends JPanel {
       return;
     }
 
-    var item = selecionado.getItem();
+    Item item = selecionado.getItem();
     String id = item.getId();
     nome.setText(item.getNome() + "  ×" + selecionado.getQuantidade());
     nome.setIcon(visuais.carregarItem(id, 38, 38));
     boolean permitido = fase == partida.getFase() && item.podeUsarEm(fase);
     boolean alvoRota = CatalogoJogo.ID_POKEBOLA_DOURADA.equals(id);
     if (permitido && !alvoRota) {
-      alvosPossiveis(id).forEach(alvos::addItem);
-      alvos.setEnabled(fase == FasePartida.ROTA && alvos.getItemCount() > 0);
+      for (Pokemon pokemon : alvosPossiveis(id)) {
+        alvos.addItem(pokemon);
+      }
+      boolean escolherDuranteBatalha = fase == FasePartida.BATALHA
+          && CatalogoJogo.ID_REVIVER.equals(id);
+      alvos.setEnabled((fase == FasePartida.ROTA || escolherDuranteBatalha)
+          && alvos.getItemCount() > 0);
     }
-    String contexto = alvoRota ? "Alvo: roleta da área atual."
-        : fase == FasePartida.BATALHA ? "Em batalha, o alvo é definido pelo combate."
-        : "Na rota, escolha um Pokémon da equipe.";
+    String contexto;
+    if (alvoRota) {
+      contexto = "Alvo: roleta da área atual.";
+    } else if (fase == FasePartida.BATALHA && CatalogoJogo.ID_REVIVER.equals(id)) {
+      contexto = "Em batalha, escolha um Pokémon desmaiado.";
+    } else if (fase == FasePartida.BATALHA) {
+      contexto = "Em batalha, o alvo é definido pelo combate.";
+    } else {
+      contexto = "Na rota, escolha um Pokémon da equipe.";
+    }
     if (!permitido) {
       contexto += "\nUso indisponível nesta fase.";
     } else if (!alvoRota && alvos.getItemCount() == 0) {
@@ -206,32 +222,52 @@ final class MochilaVisual extends JPanel {
 
   private List<Pokemon> alvosPossiveis(String id) {
     if (fase == FasePartida.BATALHA) {
-      Pokemon alvo = partida.getBatalhaAtual().alvoDoItem(id);
-      return alvo != null && servePara(id, alvo) ? List.of(alvo) : List.of();
+      List<Pokemon> possiveis = new ArrayList<>();
+      for (Pokemon pokemon : partida.getBatalhaAtual().alvosPossiveisDoItem(id)) {
+        if (servePara(id, pokemon)) {
+          possiveis.add(pokemon);
+        }
+      }
+      return possiveis;
     }
-    return partida.getJogador().getEquipe().listar().stream()
-        .filter(pokemon -> servePara(id, pokemon)).toList();
+    List<Pokemon> possiveis = new ArrayList<>();
+    for (Pokemon pokemon : partida.getJogador().getEquipe().listar()) {
+      if (servePara(id, pokemon)) {
+        possiveis.add(pokemon);
+      }
+    }
+    return possiveis;
   }
 
   private static boolean servePara(String id, Pokemon pokemon) {
-    return switch (id) {
-      case CatalogoJogo.ID_REVIVER -> !pokemon.estaApto();
-      case CatalogoJogo.ID_CURA_STATUS -> pokemon.estaApto() && pokemon.getStatus() != StatusPokemon.NENHUM;
-      case CatalogoJogo.ID_POCAO, CatalogoJogo.ID_SUPER_POCAO ->
-          pokemon.estaApto() && pokemon.getHpAtual() < pokemon.getHpMaximo();
-      default -> pokemon.estaApto();
-    };
+    switch (id) {
+      case CatalogoJogo.ID_REVIVER:
+        return !pokemon.estaApto();
+      case CatalogoJogo.ID_CURA_STATUS:
+        return pokemon.estaApto() && pokemon.getStatus() != StatusPokemon.NENHUM;
+      case CatalogoJogo.ID_POCAO:
+      case CatalogoJogo.ID_SUPER_POCAO:
+        return pokemon.estaApto() && pokemon.getHpAtual() < pokemon.getHpMaximo();
+      default:
+        return pokemon.estaApto();
+    }
   }
 
   private static String efeito(String id) {
-    return switch (id) {
-      case CatalogoJogo.ID_POCAO -> "Recupera até 25 HP de um Pokémon apto com HP abaixo do máximo.";
-      case CatalogoJogo.ID_SUPER_POCAO -> "Recupera até 50 HP de um Pokémon apto com HP abaixo do máximo.";
-      case CatalogoJogo.ID_REVIVER -> "Revive um Pokémon desmaiado com metade do HP máximo.";
-      case CatalogoJogo.ID_CURA_STATUS -> "Remove envenenamento ou paralisia de um Pokémon apto.";
-      case CatalogoJogo.ID_POKEBOLA_DOURADA -> "Concede um giro extra. Pode ser usada uma vez por rota, durante a exploração.";
-      default -> "Consulte as regras do item antes de usar.";
-    };
+    switch (id) {
+      case CatalogoJogo.ID_POCAO:
+        return "Recupera até 25 HP de um Pokémon apto com HP abaixo do máximo.";
+      case CatalogoJogo.ID_SUPER_POCAO:
+        return "Recupera até 50 HP de um Pokémon apto com HP abaixo do máximo.";
+      case CatalogoJogo.ID_REVIVER:
+        return "Revive um Pokémon desmaiado com metade do HP máximo.";
+      case CatalogoJogo.ID_CURA_STATUS:
+        return "Remove envenenamento ou paralisia de um Pokémon apto.";
+      case CatalogoJogo.ID_POKEBOLA_DOURADA:
+        return "Concede um giro extra. Pode ser usada uma vez por rota, durante a exploração.";
+      default:
+        return "Consulte as regras do item antes de usar.";
+    }
   }
 
   private void usarSelecionado() {

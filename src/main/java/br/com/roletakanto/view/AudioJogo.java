@@ -1,12 +1,14 @@
 package br.com.roletakanto.view;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.EnumMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineUnavailableException;
@@ -15,6 +17,7 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 final class AudioJogo implements AutoCloseable {
   static final AudioJogo SILENCIO = new AudioJogo(false);
 
+  /** Identificadores das músicas associadas às telas e eventos. */
   enum Trilha {
     LOGIN("menu-music"), MENU("puzzle-flow"), INICIAL("shopkeeper"),
     ROTA_1("overworld-march"), CAVERNA("ashen-fields"), ROTA_2("cavalry-charge"),
@@ -29,24 +32,33 @@ final class AudioJogo implements AutoCloseable {
     }
 
     static Trilha daRota(String id) {
-      return switch (id) {
-        case "caverna" -> CAVERNA;
-        case "rota_2" -> ROTA_2;
-        case "torre_pokemon" -> TORRE;
-        default -> ROTA_1;
-      };
+      switch (id) {
+        case "caverna":
+          return CAVERNA;
+        case "rota_2":
+          return ROTA_2;
+        case "torre_pokemon":
+          return TORRE;
+        default:
+          return ROTA_1;
+      }
     }
 
     static Trilha doLider(String id) {
-      return switch (id) {
-        case "misty" -> MISTY;
-        case "lt_surge" -> SURGE;
-        case "erika" -> ERIKA;
-        default -> BROCK;
-      };
+      switch (id) {
+        case "misty":
+          return MISTY;
+        case "lt_surge":
+          return SURGE;
+        case "erika":
+          return ERIKA;
+        default:
+          return BROCK;
+      }
     }
   }
 
+  /** Identificadores dos efeitos sonoros reproduzidos pela interface. */
   enum Efeito {
     CLIQUE, CONFIRMA, SELECAO, ABRIR, VOLTAR, CURA, REVIVER, GIRO, TICK,
     POKEMON, ITEM, EVENTO, ATAQUE, DANO, DESMAIO, DERROTA
@@ -190,12 +202,12 @@ final class AudioJogo implements AutoCloseable {
   }
 
   private Clip carregar(String caminho, int nivel) {
-    var arquivo = AudioJogo.class.getResource("/assets/audio/" + caminho + ".wav");
+    URL arquivo = AudioJogo.class.getResource("/assets/audio/" + caminho + ".wav");
     if (arquivo == null) {
       return null;
     }
     Clip clip = null;
-    try (var dados = AudioSystem.getAudioInputStream(arquivo)) {
+    try (AudioInputStream dados = AudioSystem.getAudioInputStream(arquivo)) {
       clip = AudioSystem.getClip();
       clip.open(dados);
       volume(clip, nivel);
@@ -211,7 +223,7 @@ final class AudioJogo implements AutoCloseable {
 
   private static void volume(Clip clip, int nivel) {
     if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-      var ganho = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+      FloatControl ganho = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
       float db = (float) (20 * Math.log10(Math.max(0.001, nivel / 100.0)));
       ganho.setValue(Math.clamp(db, ganho.getMinimum(), ganho.getMaximum()));
     }
@@ -228,7 +240,9 @@ final class AudioJogo implements AutoCloseable {
     if (fila != null && !fila.isShutdown()) {
       fila.execute(() -> {
         trocarMusica(null, false);
-        efeitos.values().forEach(Clip::close);
+        for (Clip efeito : efeitos.values()) {
+          efeito.close();
+        }
         efeitos.clear();
       });
       fila.shutdown();

@@ -17,6 +17,7 @@ import javax.swing.ListSelectionModel;
 import br.com.roletakanto.controller.ControladorPartida;
 import br.com.roletakanto.model.Equipe;
 import br.com.roletakanto.model.FasePartida;
+import br.com.roletakanto.model.Partida;
 import br.com.roletakanto.model.Pokemon;
 import br.com.roletakanto.model.Reserva;
 
@@ -69,7 +70,7 @@ public final class PainelEquipe extends JPanel {
   }
 
   void apresentarPartida() {
-    var partida = controlador.getPartida();
+    Partida partida = controlador.getPartida();
     boolean preparando = partida.getFase() == FasePartida.ORGANIZACAO;
     titulo.setText((preparando
         ? "PREPARAÇÃO · " + partida.getLiderAtual().getNome()
@@ -103,8 +104,8 @@ public final class PainelEquipe extends JPanel {
       return;
     }
     atualizando = true;
-    ativos.setListData(equipe.listar().toArray(Pokemon[]::new));
-    reservados.setListData(reserva.listar().toArray(Pokemon[]::new));
+    ativos.setListData(equipe.listar().toArray(new Pokemon[0]));
+    reservados.setListData(reserva.listar().toArray(new Pokemon[0]));
     atualizando = false;
     atualizarBotoes();
   }
@@ -121,6 +122,7 @@ public final class PainelEquipe extends JPanel {
       cartao.setBackground(selecionado ? EstiloJogo.AZUL_LAVANDA : EstiloJogo.CREME);
       cartao.setBorder(EstiloJogo.bordaComMargem(
           selecionado ? EstiloJogo.MAGENTA : EstiloJogo.ROXO, EstiloJogo.LAVANDA, 5));
+
       cartao.setSize(origem.getWidth(), origem.getFixedCellHeight());
       cartao.doLayout();
       return cartao;

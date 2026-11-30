@@ -24,6 +24,7 @@ final class RetratoLider extends JLabel {
       try {
         desenho.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
             RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+
         double escala = Math.max(getWidth() / 430.0, getHeight() / 290.0);
         int largura = (int) Math.ceil(430 * escala);
         int altura = (int) Math.ceil(290 * escala);

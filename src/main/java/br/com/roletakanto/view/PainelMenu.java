@@ -2,6 +2,7 @@ package br.com.roletakanto.view;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
@@ -23,7 +24,8 @@ public final class PainelMenu extends JPanel {
   private final JPanel controles = new JPanel(abas) {
     @Override
     public Dimension getPreferredSize() {
-      for (var cartao : getComponents()) {
+
+      for (Component cartao : getComponents()) {
         if (cartao.isVisible()) {
           return cartao.getPreferredSize();
         }

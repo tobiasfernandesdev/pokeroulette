@@ -263,7 +263,16 @@ public final class MainTerminal {
       case 2 -> {
         PilhaItem pilha = escolherItem(partida);
         if (pilha != null) {
-          mostrarTurno(batalha, combate.usarItem(pilha.getItem().getId()));
+          String idItem = pilha.getItem().getId();
+          if (CatalogoJogo.ID_REVIVER.equals(idItem)) {
+            System.out.println("Escolha um Pokémon desmaiado da equipe.");
+            Pokemon alvo = escolher(batalha.alvosPossiveisDoItem(idItem), MainTerminal::descreverPokemon);
+            if (alvo != null) {
+              mostrarTurno(batalha, combate.usarItem(idItem, alvo.getId()));
+            }
+          } else {
+            mostrarTurno(batalha, combate.usarItem(idItem));
+          }
         }
       }
       case 3 -> {

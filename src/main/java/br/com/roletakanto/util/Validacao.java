@@ -1,5 +1,6 @@
 package br.com.roletakanto.util;
 
+/** Valida valores compartilhados antes de criar ou alterar entidades. */
 public final class Validacao {
   private Validacao() {}
 

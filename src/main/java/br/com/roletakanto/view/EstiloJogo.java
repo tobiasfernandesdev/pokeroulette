@@ -9,6 +9,7 @@ import java.awt.event.MouseEvent;
 import java.awt.Dimension;
 
 import javax.swing.BorderFactory;
+import javax.swing.ButtonModel;
 import javax.swing.JButton;
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
@@ -113,7 +114,7 @@ final class EstiloJogo {
     botao.setFocusPainted(true);
     botao.setOpaque(true);
     Runnable atualizar = () -> {
-      var modelo = botao.getModel();
+      ButtonModel modelo = botao.getModel();
       Color cor = !botao.isEnabled() ? new Color(0xD7CDE3)
           : modelo.isPressed() ? ROSA
           : modelo.isSelected() ? AMARELO

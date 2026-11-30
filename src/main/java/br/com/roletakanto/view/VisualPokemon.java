@@ -41,11 +41,16 @@ public final class VisualPokemon {
     if (tipo == null) {
       return null;
     }
-    return switch (tipo) {
-      case POKEMON -> carregarIcone(id, tamanho, tamanho);
-      case ITEM -> carregarItem(id, tamanho, tamanho);
-      case EVENTO -> null;
-    };
+    switch (tipo) {
+      case POKEMON:
+        return carregarIcone(id, tamanho, tamanho);
+      case ITEM:
+        return carregarItem(id, tamanho, tamanho);
+      case EVENTO:
+        return null;
+      default:
+        return null;
+    }
   }
 
   private ImageIcon carregarRecurso(String caminho, int largura, int altura) {

@@ -18,7 +18,7 @@ public final class EspeciePokemon implements Serializable {
       int defesa,
       int velocidade,
       List<Golpe> golpes) {
-    
+
     this.id = id;
     this.nome = nome;
     this.tipo = tipo;

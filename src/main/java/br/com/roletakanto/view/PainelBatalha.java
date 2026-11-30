@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -22,6 +23,8 @@ import javax.swing.JTextArea;
 import br.com.roletakanto.controller.ControladorBatalha;
 import br.com.roletakanto.model.Batalha;
 import br.com.roletakanto.model.Golpe;
+import br.com.roletakanto.model.LiderGinasio;
+import br.com.roletakanto.model.Mochila;
 import br.com.roletakanto.model.Partida;
 import br.com.roletakanto.model.PilhaItem;
 import br.com.roletakanto.model.Pokemon;
@@ -124,7 +127,7 @@ public final class PainelBatalha extends JPanel {
 
   public void apresentar(Batalha batalha) {
     if (this.batalha != batalha && batalha != null) {
-      var lider = batalha.getLider();
+      LiderGinasio lider = batalha.getLider();
       String tipo = lider.getEquipe().isEmpty() ? "" : "  ·  " + lider.getEquipe().getFirst().getTipo();
       String nomeJogador = partida == null ? "JOGADOR" : partida.getJogador().getNome();
       titulo.setText(nomeJogador + "  /  GINÁSIO  /  " + lider.getNome() + tipo);
@@ -205,20 +208,34 @@ public final class PainelBatalha extends JPanel {
   }
 
   private List<PilhaItem> itensDisponiveis() {
-    return partida.getJogador().getMochila().listar().stream()
-        .filter(pilha -> pilha.getItem().podeUsarEm(partida.getFase()))
-        .toList();
+    List<PilhaItem> disponiveis = new ArrayList<>();
+    for (PilhaItem pilha : partida.getJogador().getMochila().listar()) {
+      if (pilha.getItem().podeUsarEm(partida.getFase())) {
+        disponiveis.add(pilha);
+      }
+    }
+    return List.copyOf(disponiveis);
   }
 
   List<Pokemon> trocasDisponiveis() {
-    return partida.getJogador().getEquipe().listar().stream().filter(batalha::podeTrocar).toList();
+    List<Pokemon> disponiveis = new ArrayList<>();
+    for (Pokemon pokemon : partida.getJogador().getEquipe().listar()) {
+      if (batalha.podeTrocar(pokemon)) {
+        disponiveis.add(pokemon);
+      }
+    }
+    return List.copyOf(disponiveis);
   }
 
   String usarItem(String id) {
-    var inventario = partida.getJogador().getMochila();
+    return usarItem(id, null);
+  }
+
+  String usarItem(String id, String idPokemon) {
+    Mochila inventario = partida.getJogador().getMochila();
     PilhaItem antes = inventario.obterPilhaPorId(id);
     int quantidade = antes == null ? 0 : antes.getQuantidade();
-    var turno = executar(() -> controlador.usarItem(id));
+    ResultadoTurno turno = executar(() -> controlador.usarItem(id, idPokemon));
     PilhaItem depois = inventario.obterPilhaPorId(id);
     if (quantidade > (depois == null ? 0 : depois.getQuantidade())) {
       audio.efeito(CatalogoJogo.ID_REVIVER.equals(id) ? AudioJogo.Efeito.REVIVER : AudioJogo.Efeito.CURA);
@@ -245,7 +262,9 @@ public final class PainelBatalha extends JPanel {
       if (batalha.getNumeroTurno() != numeroTurno || turno.resultado() != ResultadoBatalha.EM_ANDAMENTO) {
         adicionarMensagem("Turno " + numeroTurno);
       }
-      turno.mensagens().forEach(this::adicionarMensagem);
+      for (String mensagem : turno.mensagens()) {
+        adicionarMensagem(mensagem);
+      }
       if (rival != null && rival.getHpAtual() < hpRival) {
         audio.efeito(AudioJogo.Efeito.ATAQUE);
       }
@@ -268,6 +287,7 @@ public final class PainelBatalha extends JPanel {
     }
   }
 
+  /** Desenha o cenário e os Pokémon ativos do combate. */
   private final class Arena extends JPanel {
     private static final long serialVersionUID = 1L;
     private CenarioPixel cenario = CenarioPixel.ROCHA;
@@ -303,6 +323,7 @@ public final class PainelBatalha extends JPanel {
       grafico.fillOval(x - plataforma / 2, y - tamanho / 10, plataforma, tamanho / 5);
       grafico.setColor(EstiloJogo.LILAS_CLARO);
       grafico.fillOval(x - plataforma / 2, y - tamanho / 10, plataforma, tamanho / 7);
+
       int lado = Math.max(8, tamanho / 8 * 8);
       ImageIcon imagem = visuais.carregarIcone(pokemon.getEspecie().getId(), lado, lado);
       if (imagem != null) {

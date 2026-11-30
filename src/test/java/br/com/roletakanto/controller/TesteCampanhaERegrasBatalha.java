@@ -29,6 +29,7 @@ import br.com.roletakanto.service.CalculadoraDano;
 import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.service.SeletorAcaoIA;
 
+/** Verifica regras de golpes e a progressão de uma campanha completa. */
 class TesteCampanhaERegrasBatalha {
 
   @TempDir Path pastaTemp;
@@ -187,6 +188,7 @@ class TesteCampanhaERegrasBatalha {
       }
 
       if (partida.getFase() == FasePartida.DERROTA) {
+
         assertFalse(partida.podeContinuar());
         assertThrows(IllegalStateException.class, controladorPartida::confirmarBatalha);
         return;

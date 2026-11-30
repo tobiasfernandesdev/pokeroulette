@@ -2,6 +2,7 @@ package br.com.roletakanto.util;
 
 import br.com.roletakanto.model.Pokemon;
 
+/** Formata valores de domínio para apresentação textual. */
 public final class FormatadorTexto {
   private FormatadorTexto() {}
 

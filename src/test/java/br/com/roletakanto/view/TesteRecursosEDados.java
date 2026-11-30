@@ -19,6 +19,7 @@ import br.com.roletakanto.persistence.RepositorioPartidaArquivo;
 import br.com.roletakanto.persistence.SalvamentosJogador;
 import br.com.roletakanto.service.CatalogoJogo;
 
+/** Verifica recursos de áudio e gravações identificadas por perfil. */
 final class TesteRecursosEDados {
   @TempDir Path pasta;
 

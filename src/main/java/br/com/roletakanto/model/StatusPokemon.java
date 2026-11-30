@@ -1,5 +1,6 @@
 package br.com.roletakanto.model;
 
+/** Condições temporárias que podem afetar um Pokémon em batalha. */
 public enum StatusPokemon {
   NENHUM("sem condição"),
   ENVENENADO("envenenado"),

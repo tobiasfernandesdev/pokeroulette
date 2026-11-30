@@ -2,8 +2,10 @@ package br.com.roletakanto.view;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import br.com.roletakanto.controller.ControladorPartida;
+import br.com.roletakanto.model.EspeciePokemon;
 import br.com.roletakanto.persistence.RepositorioPartida;
 import br.com.roletakanto.persistence.SalvamentosJogador;
 import br.com.roletakanto.service.CatalogoJogo;
@@ -79,7 +81,7 @@ final class FluxoEntrada {
 
   private void mostrarIniciais(boolean confirmou) {
     novaAutorizada = confirmou;
-    var especies = new CatalogoJogo().carregarEspecies();
+    Map<String, EspeciePokemon> especies = new CatalogoJogo().carregarEspecies();
     inicial.exibirOpcoes(List.of(especies.get("bulbasaur"), especies.get("charmander"),
         especies.get("squirtle")));
     inicial.apresentarCandidato(nome);
@@ -113,15 +115,19 @@ final class FluxoEntrada {
 
   void voltar() {
     switch (navegador.getTelaAtual()) {
-      case "menu" -> {
+      case "menu":
         if (menu.temOpcaoAberta()) {
           menu.fecharOpcao();
         } else {
           mostrarLogin();
         }
-      }
-      case "inicial" -> mostrarMenu(null);
-      default -> campanha.voltar();
+        break;
+      case "inicial":
+        mostrarMenu(null);
+        break;
+      default:
+        campanha.voltar();
+        break;
     }
   }
 }

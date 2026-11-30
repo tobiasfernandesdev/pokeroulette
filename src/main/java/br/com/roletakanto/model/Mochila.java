@@ -22,10 +22,12 @@ public final class Mochila implements Serializable {
             return null;
         }
 
-        return pilhas.stream()
-                .filter(pilha -> pilha.getItem().getId().equals(idItem))
-                .findFirst()
-                .orElse(null);
+        for (PilhaItem pilha : pilhas) {
+            if (pilha.getItem().getId().equals(idItem)) {
+                return pilha;
+            }
+        }
+        return null;
     }
 
     public boolean podeAdicionar(Item item, int quantidade) {

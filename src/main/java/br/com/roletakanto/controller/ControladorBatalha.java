@@ -8,6 +8,7 @@ import br.com.roletakanto.model.ResultadoBatalha;
 import br.com.roletakanto.model.ResultadoTurno;
 import br.com.roletakanto.view.PainelBatalha;
 
+/** Encaminha as ações do usuário ao motor da batalha atual. */
 public final class ControladorBatalha {
 
   private Partida partida;
@@ -39,11 +40,15 @@ public final class ControladorBatalha {
   }
 
   public ResultadoTurno usarItem(String idItem) {
+    return usarItem(idItem, null);
+  }
+
+  public ResultadoTurno usarItem(String idItem, String idPokemon) {
     if (!batalhaAtiva()) {
       throw new IllegalStateException("Inicie uma partida antes de usar um item.");
     }
     Batalha batalha = partida.getBatalhaAtual();
-    ResultadoTurno resultado = batalha.executarAcao(AcaoBatalha.item(idItem));
+    ResultadoTurno resultado = batalha.executarAcao(AcaoBatalha.item(idItem, idPokemon));
     verificarFimDeBatalha(resultado);
     return resultado;
   }

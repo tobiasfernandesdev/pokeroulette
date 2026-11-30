@@ -21,6 +21,7 @@ import javafx.scene.paint.Color;
 
 final class FundoVideo extends JFXPanel {
     private static final long serialVersionUID = 1L;
+
     private static final Set<MediaPlayer> PLAYERS = new HashSet<>();
 
     private final String caminhoVideo;
@@ -37,6 +38,7 @@ final class FundoVideo extends JFXPanel {
         addHierarchyListener(evento -> {
             if ((evento.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
                 deveTocar = isShowing();
+
                 Platform.runLater(() -> {
                     if (deveTocar) {
                         iniciarVideo();
@@ -49,6 +51,7 @@ final class FundoVideo extends JFXPanel {
     }
 
     void posicionarControles(JPanel controles, double posicaoVertical) {
+
         GridBagLayout layout = new GridBagLayout();
         layout.rowHeights = new int[3];
         layout.rowWeights = new double[] {posicaoVertical, 0, 1 - posicaoVertical};
@@ -72,6 +75,7 @@ final class FundoVideo extends JFXPanel {
         }
 
         try {
+
             Media midia = new Media(arquivo.toExternalForm());
             MediaPlayer novoPlayer = new MediaPlayer(midia);
             player = novoPlayer;
@@ -85,6 +89,7 @@ final class FundoVideo extends JFXPanel {
             Runnable ajustar = () -> preencherArea(area, video, midia);
             area.widthProperty().addListener((obs, anterior, atual) -> ajustar.run());
             area.heightProperty().addListener((obs, anterior, atual) -> ajustar.run());
+
             novoPlayer.setOnReady(() -> {
                 ajustar.run();
                 if (deveTocar) {
@@ -121,12 +126,14 @@ final class FundoVideo extends JFXPanel {
 
     private void pausarVideo() {
         if (player != null) {
+
             player.pause();
             player.seek(javafx.util.Duration.ZERO);
         }
     }
 
     private void tratarFalha(MediaPlayer playerComFalha, MediaException erro) {
+
         if (playerComFalha == player) {
             System.err.println("Não foi possível reproduzir " + caminhoVideo + ": " + erro.getMessage());
             if (player != null) {
@@ -139,7 +146,9 @@ final class FundoVideo extends JFXPanel {
 
     static void encerrarJavaFxDaPrevia() {
         Platform.runLater(() -> {
-            PLAYERS.forEach(MediaPlayer::dispose);
+            for (MediaPlayer player : PLAYERS) {
+                player.dispose();
+            }
             PLAYERS.clear();
             Platform.exit();
         });

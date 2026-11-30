@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Estado serializável da campanha, incluindo progresso, equipe e batalha. */
 public final class Partida implements Serializable {
   private final Jogador jogador;
   private final List<Rota> rotas;
@@ -151,7 +152,6 @@ public final class Partida implements Serializable {
       insignias.add(insignia);
     }
 
-    jogador.restaurarEquipeNoCentro();
     batalhaAtual = null;
 
     if (indiceRota + 1 < rotas.size()) {

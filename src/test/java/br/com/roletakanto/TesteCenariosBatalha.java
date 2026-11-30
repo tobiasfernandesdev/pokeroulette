@@ -1,6 +1,7 @@
 package br.com.roletakanto;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,6 +20,7 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Exercita trocas, itens, desistência e desfechos de batalha. */
 class TesteCenariosBatalha {
 
   private CatalogoJogo catalogo;
@@ -36,6 +38,7 @@ class TesteCenariosBatalha {
     ControladorBatalha cb = new ControladorBatalha();
 
     cp.novaPartida(idInicial);
+
     cp.getPartida()
         .getJogador()
         .getEquipe()
@@ -71,6 +74,40 @@ class TesteCenariosBatalha {
       assertNotNull(rTroca);
       assertEquals(substituto.getId(), batalha.obterAtivoJogador().getId());
     }
+  }
+
+  @Test
+  void devePermitirEscolherQualPokemonDesmaiadoReviverNaBatalha() {
+    ControladorPartida cp = new ControladorPartida(catalogo, new Random(11L));
+    cp.novaPartida(idInicial);
+    var equipe = cp.getPartida().getJogador().getEquipe();
+    var especies = List.copyOf(catalogo.carregarEspecies().values());
+    Pokemon desmaiadoPrimeiro = equipe.obter(0);
+    Pokemon desmaiadoEscolhido = especies.get(1).criarInstancia();
+    Pokemon ativo = especies.get(2).criarInstancia();
+    assertTrue(equipe.adicionar(desmaiadoEscolhido));
+    assertTrue(equipe.adicionar(ativo));
+    desmaiadoPrimeiro.receberDano(desmaiadoPrimeiro.getHpMaximo());
+    desmaiadoEscolhido.receberDano(desmaiadoEscolhido.getHpMaximo());
+
+    var reviver = catalogo.criarItens().stream()
+        .filter(item -> item.getId().equals(CatalogoJogo.ID_REVIVER))
+        .findFirst()
+        .orElseThrow();
+    cp.getPartida().getJogador().getMochila().adicionar(reviver, 1);
+    cp.confirmarBatalha();
+    Batalha batalha = cp.getPartida().getBatalhaAtual();
+    assertEquals(
+        List.of(desmaiadoPrimeiro, desmaiadoEscolhido),
+        batalha.alvosPossiveisDoItem(CatalogoJogo.ID_REVIVER));
+
+    ControladorBatalha combate = new ControladorBatalha(cp.getPartida());
+    combate.usarItem(CatalogoJogo.ID_REVIVER, desmaiadoEscolhido.getId());
+
+    assertEquals(desmaiadoEscolhido.getHpMaximo() / 2, desmaiadoEscolhido.getHpAtual());
+    assertEquals(0, desmaiadoPrimeiro.getHpAtual());
+    assertFalse(cp.getPartida().getJogador().getMochila()
+        .temQuantidade(CatalogoJogo.ID_REVIVER, 1));
   }
 
   @Test

@@ -1,7 +1,7 @@
 package br.com.roletakanto.model;
 
 import java.io.Serializable;
-import java.util.*;
+import java.util.List;
 
 public final class LiderGinasio implements Serializable {
   private final String id, nome;
@@ -32,6 +32,10 @@ public final class LiderGinasio implements Serializable {
   }
 
   public List<Pokemon> criarEquipeDeBatalha() {
-    return equipe.stream().map(EspeciePokemon::criarInstancia).toList();
+    List<Pokemon> novaEquipe = new java.util.ArrayList<>();
+    for (EspeciePokemon especie : equipe) {
+      novaEquipe.add(especie.criarInstancia());
+    }
+    return List.copyOf(novaEquipe);
   }
 }

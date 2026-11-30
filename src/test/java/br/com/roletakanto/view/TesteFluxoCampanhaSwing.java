@@ -20,6 +20,7 @@ import br.com.roletakanto.controller.ControladorPartida;
 import br.com.roletakanto.model.FasePartida;
 import br.com.roletakanto.service.CatalogoJogo;
 
+/** Verifica os fluxos de navegação e interação da campanha Swing. */
 final class TesteFluxoCampanhaSwing {
   @Test
   void identificaCandidatoEExibeNomeNaCampanha() throws Exception {
@@ -157,6 +158,7 @@ final class TesteFluxoCampanhaSwing {
 
       fluxo.iniciar("charmander");
       var nova = controlador.getPartida();
+
       esgotarGiros(navegador, controlador);
       for (var pokemon : nova.getJogador().getEquipe().listar().stream().skip(1).toList()) {
         controlador.moverParaReserva(pokemon.getId());
@@ -211,6 +213,7 @@ final class TesteFluxoCampanhaSwing {
     while (partida.getRotaAtual().temGiroDisponivel()) {
       assertTrue(controlador.girarRoletaComResultado().sucesso());
     }
+
     clicar(navegador, "EQUIPE");
     clicar(navegador, "VOLTAR À ROTA");
   }

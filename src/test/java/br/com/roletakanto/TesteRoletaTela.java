@@ -23,6 +23,7 @@ import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.view.PainelRota;
 import br.com.roletakanto.view.VisualPokemon;
 
+/** Verifica o resultado do giro e a integração do painel com o modelo. */
 public final class TesteRoletaTela {
 
   @Test

@@ -19,10 +19,13 @@ public final class Roleta implements Serializable {
       throw new IllegalStateException("Roleta sem segmentos.");
     }
 
-    if (segmentos.stream().anyMatch(segmento -> segmento.peso() <= 0)) {
-      throw new IllegalStateException("Todos os segmentos devem possuir peso positivo.");
+    int pesoTotal = 0;
+    for (SegmentoRoleta segmento : segmentos) {
+      if (segmento.peso() <= 0) {
+        throw new IllegalStateException("Todos os segmentos devem possuir peso positivo.");
+      }
+      pesoTotal += segmento.peso();
     }
-    int pesoTotal = segmentos.stream().mapToInt(SegmentoRoleta::peso).sum();
 
     int numeroSorteado = random.nextInt(pesoTotal) + 1;
     int pesoAcumulado = 0;

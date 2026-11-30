@@ -9,8 +9,10 @@ import java.util.Objects;
 import java.util.Random;
 
 import br.com.roletakanto.service.CalculadoraDano;
+import br.com.roletakanto.service.CatalogoJogo;
 import br.com.roletakanto.service.SeletorAcaoIA;
 
+/** Mantém os combatentes, os usos dos golpes e a resolução de cada turno. */
 public final class Batalha implements Serializable {
   private static final long serialVersionUID = -8646141289541610378L;
   private static final int USOS_MAXIMOS_GOLPE_JOGADOR = 10;
@@ -61,11 +63,11 @@ public final class Batalha implements Serializable {
     this.equipeLider = List.copyOf(lider.criarEquipeDeBatalha());
     this.ativoJogador = encontrarProximoApto(jogador.getEquipe().listar());
     this.ativoLider = encontrarProximoApto(equipeLider);
-    this.desistiu = false;
   }
+
   private String chaveGolpe(Pokemon pokemon, Golpe golpe) {
     return pokemon.getId() + ":" + golpe.getId();
-  } 
+  }
 
   public boolean possuiUsoDisponivel(Pokemon pokemon, Golpe golpe) {
     if (pokemon == null || golpe == null) {
@@ -74,10 +76,7 @@ public final class Batalha implements Serializable {
     if (golpe.ehIlimitado()) {
       return true;
     }
-    String chave = chaveGolpe(pokemon, golpe);
-    int restantes =
-        usosRestantesGolpes.computeIfAbsent(chave, k -> getUsosMaximos(pokemon, golpe));
-    return restantes > 0;
+    return getUsosRestantes(pokemon, golpe) > 0;
   }
 
   public int getUsosMaximos(Pokemon pokemon, Golpe golpe) {
@@ -98,7 +97,10 @@ public final class Batalha implements Serializable {
       return 0;
     }
     String chave = chaveGolpe(pokemon, golpe);
-    return usosRestantesGolpes.computeIfAbsent(chave, k -> getUsosMaximos(pokemon, golpe));
+    if (!usosRestantesGolpes.containsKey(chave)) {
+      usosRestantesGolpes.put(chave, getUsosMaximos(pokemon, golpe));
+    }
+    return usosRestantesGolpes.get(chave);
   }
 
   private void consumirUsoGolpe(Pokemon pokemon, Golpe golpe) {
@@ -106,8 +108,7 @@ public final class Batalha implements Serializable {
       return;
     }
     String chave = chaveGolpe(pokemon, golpe);
-    int restantes =
-        usosRestantesGolpes.computeIfAbsent(chave, k -> getUsosMaximos(pokemon, golpe));
+    int restantes = getUsosRestantes(pokemon, golpe);
     usosRestantesGolpes.put(chave, Math.max(0, restantes - 1));
   }
 
@@ -122,18 +123,23 @@ public final class Batalha implements Serializable {
       return criarResultadoInvalido("A batalha já foi encerrada.");
     }
 
-    return switch (acao.tipo()) {
-      case DESISTIR -> processarDesistenciaJogador(mensagens);
-      case TROCA -> processarTrocaJogador(acao, mensagens);
-      case ITEM -> processarItemJogador(acao, mensagens);
-      case GOLPE -> processarGolpeGeral(acao, mensagens);
-    };
+    switch (acao.tipo()) {
+      case DESISTIR:
+        return processarDesistenciaJogador(mensagens);
+      case TROCA:
+        return processarTrocaJogador(acao, mensagens);
+      case ITEM:
+        return processarItemJogador(acao, mensagens);
+      case GOLPE:
+        return processarGolpeGeral(acao, mensagens);
+      default:
+        return criarResultadoInvalido("Ação inválida.");
+    }
   }
 
   public int getNumeroTurno() {
     return batalhaEmAndamento() ? turnosConcluidos + 1 : Math.max(1, turnosConcluidos);
   }
-
 
   private ResultadoTurno processarDesistenciaJogador(List<String> mensagens) {
     this.desistiu = true;
@@ -157,7 +163,7 @@ public final class Batalha implements Serializable {
   }
 
   private ResultadoTurno processarItemJogador(AcaoBatalha acao, List<String> mensagens) {
-    Pokemon alvoItem = alvoDoItem(acao.idAlvo());
+    Pokemon alvoItem = alvoDoItem(acao.idAlvo(), acao.idPokemon());
 
     if (alvoItem == null) {
       return criarResultadoInvalido("Nenhum Pokémon válido para usar o item.");
@@ -167,40 +173,37 @@ public final class Batalha implements Serializable {
     ResultadoUsoItem uso = jogador.getMochila().usar(acao.idAlvo(), contexto);
     mensagens.add(uso.mensagem());
 
-    if (uso.sucesso()) {
-      executarTurnoIA(mensagens);
-    } else {
+    if (!uso.sucesso()) {
       return new ResultadoTurno(mensagens, verificarResultado(), getIdAtivoJogador());
     }
-
+    executarTurnoIA(mensagens);
     return finalizarTurno(mensagens);
   }
 
   private ResultadoTurno processarGolpeGeral(AcaoBatalha acao, List<String> mensagens) {
-      Pokemon jogadorAtivo = obterAtivoJogador();
-      Pokemon liderAtivo = getAtivoLider();
+    Pokemon jogadorAtivo = obterAtivoJogador();
+    Pokemon liderAtivo = getAtivoLider();
 
-      if (jogadorAtivo == null || !jogadorAtivo.estaApto()) {
-        return criarResultadoInvalido("Nenhum Pokémon apto para atacar.");
-      }
-      if (liderAtivo == null || !liderAtivo.estaApto()) {
-        return finalizarTurno(mensagens);
-      }
-
-      Golpe golpeJogador = buscarGolpe(jogadorAtivo, acao.idAlvo());
-      if (golpeJogador == null) {
-        return criarResultadoInvalido("Golpe inválido.");
-      }
-      if (!possuiUsoDisponivel(jogadorAtivo, golpeJogador)) {
-        return criarResultadoInvalido(
-            "O golpe " + golpeJogador.getNome() + " não tem mais usos restantes.");
-      }
-
-      AcaoBatalha acaoIA = ia.escolher(this);
-      resolverOrdemDeAtaque(golpeJogador, acaoIA, mensagens);
-
+    if (jogadorAtivo == null || !jogadorAtivo.estaApto()) {
+      return criarResultadoInvalido("Nenhum Pokémon apto para atacar.");
+    }
+    if (liderAtivo == null || !liderAtivo.estaApto()) {
       return finalizarTurno(mensagens);
     }
+
+    Golpe golpeJogador = buscarGolpe(jogadorAtivo, acao.idAlvo());
+    if (golpeJogador == null) {
+      return criarResultadoInvalido("Golpe inválido.");
+    }
+    if (!possuiUsoDisponivel(jogadorAtivo, golpeJogador)) {
+      return criarResultadoInvalido(
+          "O golpe " + golpeJogador.getNome() + " não tem mais usos restantes.");
+    }
+
+    AcaoBatalha acaoIA = ia.escolher(this);
+    resolverOrdemDeAtaque(golpeJogador, acaoIA, mensagens);
+    return finalizarTurno(mensagens);
+  }
 
   private void resolverOrdemDeAtaque(Golpe golpeJogador, AcaoBatalha acaoIA, List<String> mensagens) {
     boolean iaFazAcaoNaoOfensiva =
@@ -211,17 +214,24 @@ public final class Batalha implements Serializable {
 
     if (iaFazAcaoNaoOfensiva || !jogadorMaisRapido) {
       executarAcaoIA(acaoIA, mensagens);
-      if (batalhaEmAndamento() && ativoJogador != null && ativoJogador.estaApto() && ativoLider != null && ativoLider.estaApto()) {
+      if (batalhaEmAndamento()
+          && ativoJogador != null
+          && ativoJogador.estaApto()
+          && ativoLider != null
+          && ativoLider.estaApto()) {
         aplicarGolpe(ativoJogador, ativoLider, golpeJogador, mensagens);
       }
     } else {
       aplicarGolpe(ativoJogador, ativoLider, golpeJogador, mensagens);
-      if (batalhaEmAndamento() && ativoLider != null && ativoLider.estaApto() && ativoJogador != null && ativoJogador.estaApto()) {
+      if (batalhaEmAndamento()
+          && ativoLider != null
+          && ativoLider.estaApto()
+          && ativoJogador != null
+          && ativoJogador.estaApto()) {
         executarAcaoIA(acaoIA, mensagens);
       }
     }
   }
-
 
   private void executarTurnoIA(List<String> mensagens) {
     if (!batalhaEmAndamento()) {
@@ -237,11 +247,19 @@ public final class Batalha implements Serializable {
     }
 
     switch (acaoIA.tipo()) {
-      case DESISTIR -> processarDesistenciaIA(mensagens);
-      case TROCA -> processarTrocaIA(acaoIA, mensagens);
-      case GOLPE -> processarGolpeIA(acaoIA, mensagens);
-      case ITEM -> {
-      }
+      case DESISTIR:
+        processarDesistenciaIA(mensagens);
+        break;
+      case TROCA:
+        processarTrocaIA(acaoIA, mensagens);
+        break;
+      case GOLPE:
+        processarGolpeIA(acaoIA, mensagens);
+        break;
+      case ITEM:
+        break;
+      default:
+        break;
     }
   }
 
@@ -251,11 +269,16 @@ public final class Batalha implements Serializable {
   }
 
   private void processarTrocaIA(AcaoBatalha acaoIA, List<String> mensagens) {
-    Pokemon proximo =
-        equipeLider.stream()
-            .filter(p -> p.getId().equals(acaoIA.idAlvo()) && p.estaApto())
-            .findFirst()
-            .orElse(encontrarProximoApto(equipeLider));
+    Pokemon proximo = null;
+    for (Pokemon pokemon : equipeLider) {
+      if (pokemon.getId().equals(acaoIA.idAlvo()) && pokemon.estaApto()) {
+        proximo = pokemon;
+        break;
+      }
+    }
+    if (proximo == null) {
+      proximo = encontrarProximoApto(equipeLider);
+    }
 
     if (proximo != null) {
       ativoLider = proximo;
@@ -263,15 +286,21 @@ public final class Batalha implements Serializable {
     }
   }
 
- private void processarGolpeIA(AcaoBatalha acaoIA, List<String> mensagens) {
-    if (ativoLider != null && ativoLider.estaApto() && ativoJogador != null && ativoJogador.estaApto()) {
+  private void processarGolpeIA(AcaoBatalha acaoIA, List<String> mensagens) {
+    if (ativoLider != null
+        && ativoLider.estaApto()
+        && ativoJogador != null
+        && ativoJogador.estaApto()) {
       Golpe golpeIA = buscarGolpe(ativoLider, acaoIA.idAlvo());
       if (golpeIA == null || !possuiUsoDisponivel(ativoLider, golpeIA)) {
-        golpeIA =
-            ativoLider.getEspecie().getGolpes().stream()
-                .filter(g -> possuiUsoDisponivel(ativoLider, g))
-                .findFirst()
-                .orElse(null);
+        Golpe golpeEscolhido = null;
+        for (Golpe golpe : ativoLider.getEspecie().getGolpes()) {
+          if (possuiUsoDisponivel(ativoLider, golpe)) {
+            golpeEscolhido = golpe;
+            break;
+          }
+        }
+        golpeIA = golpeEscolhido;
       }
 
       if (golpeIA != null) {
@@ -282,8 +311,7 @@ public final class Batalha implements Serializable {
     }
   }
 
-
-private void aplicarGolpe(
+  private void aplicarGolpe(
       Pokemon atacante, Pokemon defensor, Golpe golpe, List<String> mensagens) {
     if (atacante == null || defensor == null || golpe == null || !atacante.estaApto()) {
       return;
@@ -339,7 +367,6 @@ private void aplicarGolpe(
     }
   }
 
-
   private ResultadoTurno finalizarTurno(List<String> mensagens) {
     turnosConcluidos++;
     if (!liderDesistiu) {
@@ -362,7 +389,9 @@ private void aplicarGolpe(
   }
 
   private void aplicarDanoDeStatus(Pokemon pokemon, List<String> mensagens) {
-    if (pokemon == null || !pokemon.estaApto() || pokemon.getStatus() != StatusPokemon.ENVENENADO) {
+    if (pokemon == null
+        || !pokemon.estaApto()
+        || pokemon.getStatus() != StatusPokemon.ENVENENADO) {
       return;
     }
     int dano = Math.max(1, pokemon.getHpMaximo() / 20);
@@ -392,7 +421,6 @@ private void aplicarGolpe(
     }
   }
 
-
   public boolean podeTrocar(Pokemon pokemon) {
     return pokemon != null
         && pokemon.estaApto()
@@ -412,7 +440,13 @@ private void aplicarGolpe(
       return ResultadoBatalha.DERROTA;
     }
 
-    boolean liderTemApto = equipeLider.stream().anyMatch(Pokemon::estaApto);
+    boolean liderTemApto = false;
+    for (Pokemon pokemon : equipeLider) {
+      if (pokemon.estaApto()) {
+        liderTemApto = true;
+        break;
+      }
+    }
     if (liderDesistiu || !liderTemApto) {
       return ResultadoBatalha.VITORIA;
     }
@@ -435,32 +469,69 @@ private void aplicarGolpe(
   }
 
   public Pokemon alvoDoItem(String idItem) {
-      if (idItem == null || idItem.isBlank()) {
-        return null;
-      }
-
-      if (idItem.toLowerCase().contains("reviver")) {
-        return jogador.getEquipe().listar().stream()
-            .filter(p -> !p.estaApto())
-            .findFirst()
-            .orElse(null);
-      }
-
-      Pokemon atual = obterAtivoJogador();
-      return (atual != null && atual.estaApto()) ? atual : null;
+    return alvoDoItem(idItem, null);
   }
+
+  public Pokemon alvoDoItem(String idItem, String idPokemon) {
+    if (idItem == null || idItem.isBlank()) {
+      return null;
+    }
+
+    if (idItem.equalsIgnoreCase(CatalogoJogo.ID_REVIVER)) {
+      List<Pokemon> alvos = alvosPossiveisDoItem(idItem);
+      if (idPokemon == null) {
+        return alvos.isEmpty() ? null : alvos.getFirst();
+      }
+      for (Pokemon pokemon : alvos) {
+        if (pokemon.getId().equals(idPokemon)) {
+          return pokemon;
+        }
+      }
+      return null;
+    }
+
+    Pokemon atual = obterAtivoJogador();
+    return (atual != null && atual.estaApto()) ? atual : null;
+  }
+
+  public List<Pokemon> alvosPossiveisDoItem(String idItem) {
+    if (idItem == null || idItem.isBlank()) {
+      return List.of();
+    }
+
+    List<Pokemon> alvos = new ArrayList<>();
+    if (idItem.equalsIgnoreCase(CatalogoJogo.ID_REVIVER)) {
+      for (Pokemon pokemon : jogador.getEquipe().listar()) {
+        if (!pokemon.estaApto()) {
+          alvos.add(pokemon);
+        }
+      }
+      return List.copyOf(alvos);
+    }
+
+    Pokemon atual = obterAtivoJogador();
+    return atual != null && atual.estaApto() ? List.of(atual) : List.of();
+  }
+
   private Pokemon encontrarProximoApto(List<Pokemon> lista) {
-    return lista.stream().filter(Pokemon::estaApto).findFirst().orElse(null);
+    for (Pokemon pokemon : lista) {
+      if (pokemon.estaApto()) {
+        return pokemon;
+      }
+    }
+    return null;
   }
 
   private Golpe buscarGolpe(Pokemon pokemon, String idGolpe) {
     if (pokemon == null || idGolpe == null) {
       return null;
     }
-    return pokemon.getEspecie().getGolpes().stream()
-        .filter(g -> g.getId().equals(idGolpe))
-        .findFirst()
-        .orElse(null);
+    for (Golpe golpe : pokemon.getEspecie().getGolpes()) {
+      if (golpe.getId().equals(idGolpe)) {
+        return golpe;
+      }
+    }
+    return null;
   }
 
   private ResultadoTurno criarResultadoInvalido(String mensagem) {

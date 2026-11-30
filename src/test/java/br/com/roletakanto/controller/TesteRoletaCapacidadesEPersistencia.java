@@ -21,6 +21,7 @@ import br.com.roletakanto.model.TipoResultadoRoleta;
 import br.com.roletakanto.persistence.RepositorioPartidaArquivo;
 import br.com.roletakanto.service.CatalogoJogo;
 
+/** Verifica capacidades da roleta, conversões de prêmios e armazenamento. */
 class TesteRoletaCapacidadesEPersistencia {
 
   @TempDir Path pastaTemp;
