@@ -76,7 +76,7 @@ class TesteRoletaCapacidadesEPersistencia {
             .obterPilhaPorId(CatalogoJogo.ID_POCAO)
             .getQuantidade();
 
-    assertTrue(saida.toLowerCase().contains("pocao") || saida.toLowerCase().contains("poção"));
+    assertTrue(saida.toLowerCase().contains("poção"));
     assertEquals(pocoesAntes + 1, pocoesDepois);
   }
 
@@ -93,7 +93,7 @@ class TesteRoletaCapacidadesEPersistencia {
     int usosConcedidos = 0;
     for (int i = 0; i < 5; i++) {
       String msg = controladorPartida.usarGiroBonus();
-      if (msg.toLowerCase().contains("giro bonus concedido")) {
+      if (msg.toLowerCase().contains("giro bônus concedido")) {
         usosConcedidos++;
       }
     }

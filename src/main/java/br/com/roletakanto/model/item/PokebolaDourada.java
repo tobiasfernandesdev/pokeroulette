@@ -18,17 +18,17 @@ public final class PokebolaDourada extends Item {
   @Override
   public ResultadoUsoItem usar(ContextoUsoItem contexto) {
     if (contexto == null || contexto.partida() == null) {
-      return new ResultadoUsoItem(false, "Partida invalida para conceder giro bonus.");
+      return new ResultadoUsoItem(false, "Partida inválida para conceder giro bônus.");
     }
 
     if (!podeUsarEm(contexto.partida().getFase())) {
-      return new ResultadoUsoItem(false, "A Pokebola Dourada so pode ser usada na rota.");
+      return new ResultadoUsoItem(false, "A Pokébola Dourada só pode ser usada na rota.");
     }
 
     if (!contexto.partida().getRotaAtual().concederGiroBonus()) {
-      return new ResultadoUsoItem(false, "Esta rota ja recebeu seu giro bonus.");
+      return new ResultadoUsoItem(false, "Esta rota já recebeu seu giro bônus.");
     }
 
-    return new ResultadoUsoItem(true, "Giro bonus concedido.");
+    return new ResultadoUsoItem(true, "Giro bônus concedido.");
   }
 }

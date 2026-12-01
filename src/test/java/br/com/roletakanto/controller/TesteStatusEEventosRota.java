@@ -121,8 +121,8 @@ class TesteStatusEEventosRota {
     String resultado = controlador.usarEventoOpcional(EscolhaEventoRota.SUPRIMENTOS);
     String repetido = controlador.usarEventoOpcional(EscolhaEventoRota.DESCANSO);
 
-    assertTrue(resultado.contains("Super Pocao"));
-    assertTrue(repetido.contains("ja foi utilizado"));
+    assertTrue(resultado.contains("Super Poção"));
+    assertTrue(repetido.contains("já foi utilizado"));
     assertEquals(
         1,
         partida

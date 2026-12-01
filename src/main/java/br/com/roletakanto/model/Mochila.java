@@ -86,22 +86,22 @@ public final class Mochila implements Serializable {
 
     public ResultadoUsoItem usar(String idItem, ContextoUsoItem contexto) {
         if (contexto == null || contexto.partida() == null) {
-            return new ResultadoUsoItem(false, "Contexto de uso invalido.");
+            return new ResultadoUsoItem(false, "Contexto de uso inválido.");
         }
 
         PilhaItem pilha = obterPilhaPorId(idItem);
         if (pilha == null) {
-            return new ResultadoUsoItem(false, "Item nao esta na mochila.");
+            return new ResultadoUsoItem(false, "Item não está na mochila.");
         }
 
         Item item = pilha.getItem();
         if (!item.podeUsarEm(contexto.partida().getFase())) {
-            return new ResultadoUsoItem(false, "Este item nao pode ser usado nesta fase.");
+            return new ResultadoUsoItem(false, "Este item não pode ser usado nesta fase.");
         }
 
         ResultadoUsoItem resultado = item.usar(contexto);
         if (resultado == null) {
-            return new ResultadoUsoItem(false, "O item nao retornou um resultado valido.");
+            return new ResultadoUsoItem(false, "O item não retornou um resultado válido.");
         }
 
         if (resultado.sucesso()) {

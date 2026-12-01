@@ -8,9 +8,9 @@ public final class PilhaItem implements Serializable {
   private int quantidade;
 
   PilhaItem(Item item, int quantidade) {
-    this.item = Objects.requireNonNull(item, "O item da pilha e obrigatorio.");
+    this.item = Objects.requireNonNull(item, "O item da pilha é obrigatório.");
     if (quantidade <= 0 || quantidade > item.getLimitePilha()) {
-      throw new IllegalArgumentException("Quantidade inicial da pilha invalida.");
+      throw new IllegalArgumentException("Quantidade inicial da pilha inválida.");
     }
     this.quantidade = quantidade;
   }

@@ -10,8 +10,8 @@ public final class Roleta implements Serializable {
   private final Random random;
 
   public Roleta(List<SegmentoRoleta> segmentos, Random random) {
-    this.segmentos = List.copyOf(Objects.requireNonNull(segmentos, "Segmentos obrigatorios."));
-    this.random = Objects.requireNonNull(random, "Gerador aleatorio obrigatorio.");
+    this.segmentos = List.copyOf(Objects.requireNonNull(segmentos, "Segmentos obrigatórios."));
+    this.random = Objects.requireNonNull(random, "Gerador aleatório obrigatório.");
   }
 
   public ResultadoRoleta sortear() {
@@ -38,7 +38,7 @@ public final class Roleta implements Serializable {
       }
     }
 
-    throw new IllegalStateException("Nao foi possivel determinar o resultado da roleta.");
+    throw new IllegalStateException("Não foi possível determinar o resultado da roleta.");
   }
 
   public List<SegmentoRoleta> getSegmentos() {

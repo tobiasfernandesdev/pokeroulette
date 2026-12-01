@@ -14,26 +14,26 @@ public final class Pocao extends Item {
   @Override
   public ResultadoUsoItem usar(ContextoUsoItem contexto) {
     if (contexto == null || contexto.partida() == null) {
-      return new ResultadoUsoItem(false, "Partida invalida para usar a Pocao.");
+      return new ResultadoUsoItem(false, "Partida inválida para usar a Poção.");
     }
 
     if (!podeUsarEm(contexto.partida().getFase())) {
-      return new ResultadoUsoItem(false, "A Pocao nao pode ser usada nesta fase.");
+      return new ResultadoUsoItem(false, "A Poção não pode ser usada nesta fase.");
     }
 
     if (contexto.alvo() == null) {
-      return new ResultadoUsoItem(false, "Selecione um Pokemon para usar a Pocao.");
+      return new ResultadoUsoItem(false, "Selecione um Pokémon para usar a Poção.");
     }
 
     if (!contexto.alvo().estaApto()) {
-      return new ResultadoUsoItem(false, "Pokemon nocauteado nao pode ser curado.");
+      return new ResultadoUsoItem(false, "Pokémon nocauteado não pode ser curado.");
     }
 
     int recuperado = contexto.alvo().curar(CURA);
     if (recuperado == 0) {
-      return new ResultadoUsoItem(false, "O Pokemon ja esta com HP maximo.");
+      return new ResultadoUsoItem(false, "O Pokémon já está com HP máximo.");
     }
 
-    return new ResultadoUsoItem(true, "Pocao aplicada: " + recuperado + " HP recuperado.");
+    return new ResultadoUsoItem(true, "Poção aplicada: " + recuperado + " HP recuperado.");
   }
 }

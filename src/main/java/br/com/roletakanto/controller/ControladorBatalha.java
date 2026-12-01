@@ -55,7 +55,7 @@ public final class ControladorBatalha {
 
   public ResultadoTurno trocarPokemon(String idPokemon) {
     if (!batalhaAtiva()) {
-      throw new IllegalStateException("Inicie uma partida antes de trocar de Pokemon.");
+      throw new IllegalStateException("Inicie uma partida antes de trocar de Pokémon.");
     }
     Batalha batalha = partida.getBatalhaAtual();
     ResultadoTurno resultado = batalha.executarAcao(AcaoBatalha.troca(idPokemon));

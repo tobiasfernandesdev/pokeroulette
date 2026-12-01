@@ -12,24 +12,24 @@ public final class Reviver extends Item {
   @Override
   public ResultadoUsoItem usar(ContextoUsoItem contexto) {
     if (contexto == null || contexto.partida() == null) {
-      return new ResultadoUsoItem(false, "Partida invalida para usar o Reviver.");
+      return new ResultadoUsoItem(false, "Partida inválida para usar o Reviver.");
     }
 
     if (!podeUsarEm(contexto.partida().getFase())) {
-      return new ResultadoUsoItem(false, "O Reviver nao pode ser usado nesta fase.");
+      return new ResultadoUsoItem(false, "O Reviver não pode ser usado nesta fase.");
     }
 
     if (contexto.alvo() == null) {
-      return new ResultadoUsoItem(false, "Selecione um Pokemon para usar o Reviver.");
+      return new ResultadoUsoItem(false, "Selecione um Pokémon para usar o Reviver.");
     }
 
     if (contexto.alvo().estaApto()) {
-      return new ResultadoUsoItem(false, "O Pokemon ja esta ativo.");
+      return new ResultadoUsoItem(false, "O Pokémon já está ativo.");
     }
 
     boolean aplicado = contexto.alvo().reviver(contexto.alvo().getHpMaximo() / 2);
     return new ResultadoUsoItem(
         aplicado,
-        aplicado ? "Reviver aplicado." : "Nao foi possivel reviver o Pokemon.");
+        aplicado ? "Reviver aplicado." : "Não foi possível reviver o Pokémon.");
   }
 }

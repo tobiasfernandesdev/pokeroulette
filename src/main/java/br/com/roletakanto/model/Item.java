@@ -9,10 +9,10 @@ public abstract class Item implements Serializable {
 
   protected Item(String id, String nome) {
     if (id == null || id.isBlank()) {
-      throw new IllegalArgumentException("O ID do item e obrigatorio.");
+      throw new IllegalArgumentException("O ID do item é obrigatório.");
     }
     if (nome == null || nome.isBlank()) {
-      throw new IllegalArgumentException("O nome do item e obrigatorio.");
+      throw new IllegalArgumentException("O nome do item é obrigatório.");
     }
     this.id = id;
     this.nome = nome;

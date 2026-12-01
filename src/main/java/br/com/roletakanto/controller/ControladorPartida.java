@@ -53,7 +53,7 @@ public final class ControladorPartida {
       CatalogoJogo catalogo, RepositorioPartida repositorio, Random random) {
     if (catalogo == null || repositorio == null || random == null) {
       throw new IllegalArgumentException(
-          "Catalogo, repositorio e gerador aleatorio sao obrigatorios.");
+          "Catálogo, repositório e gerador aleatório são obrigatórios.");
     }
 
     this.catalogo = catalogo;
@@ -80,13 +80,13 @@ public final class ControladorPartida {
     Item pocao = itens.get(CatalogoJogo.ID_POCAO);
     Mochila mochila = new Mochila();
     if (pocao == null) {
-      throw new IllegalStateException("Item de pocao nao encontrado no catalogo.");
+      throw new IllegalStateException("Item de poção não encontrado no catálogo.");
     }
     mochila.adicionar(pocao, 2);
 
     EspeciePokemon inicial = especies.get(idInicial);
     if (inicial == null) {
-      throw new IllegalArgumentException("Pokemon inicial inexistente: " + idInicial);
+      throw new IllegalArgumentException("Pokémon inicial inexistente: " + idInicial);
     }
 
     Equipe equipe = new Equipe();
@@ -146,13 +146,13 @@ public final class ControladorPartida {
   private String aplicarPokemon(String idEspecie) {
     EspeciePokemon especie = especies.get(idEspecie);
     if (especie == null) {
-      return "Pokemon sorteado inexistente: " + idEspecie + ".";
+      return "Pokémon sorteado inexistente: " + idEspecie + ".";
     }
 
     Pokemon pokemon = especie.criarInstancia();
     Jogador jogador = partida.getJogador();
     if (jogador.getEquipe().adicionar(pokemon)) {
-      return especie.getNome() + " foi adicionado a equipe.";
+      return especie.getNome() + " foi adicionado à equipe.";
     }
     if (jogador.getReserva().adicionar(pokemon)) {
       return especie.getNome() + " foi enviado para a reserva.";
@@ -168,9 +168,9 @@ public final class ControladorPartida {
     }
 
     if (partida.getJogador().getMochila().adicionar(item, 1)) {
-      return item.getNome() + " foi adicionado a mochila.";
+      return item.getNome() + " foi adicionado à mochila.";
     }
-    return "A mochila esta cheia; " + item.getNome() + " nao foi recebido.";
+    return "A mochila está cheia; " + item.getNome() + " não foi recebido.";
   }
 
   private String aplicarEvento() {
@@ -182,14 +182,14 @@ public final class ControladorPartida {
         for (Pokemon pokemon : jogador.getReserva().listar()) {
           pokemon.restaurarParaCentro();
         }
-        return "Evento Centro: todos os Pokemon foram restaurados.";
+        return "Evento Centro: todos os Pokémon foram restaurados.";
       case RECOMPENSA:
         Item pocao = itens.get(CatalogoJogo.ID_POCAO);
         if (pocao == null) {
-          throw new IllegalStateException("Item de pocao nao encontrado no catalogo.");
+          throw new IllegalStateException("Item de poção não encontrado no catálogo.");
         }
         return aplicarItem(CatalogoJogo.ID_POCAO)
-            .replace(" foi adicionado a mochila.", " (recompensa da rota).");
+            .replace(" foi adicionado à mochila.", " (recompensa da rota).");
       case CAMINHO_VAZIO:
         return "Evento Caminho Vazio: nada aconteceu.";
       default:
@@ -202,15 +202,15 @@ public final class ControladorPartida {
       return "Inicie uma partida antes de visitar o evento da rota.";
     }
     if (!partida.podeContinuar() || partida.getFase() != FasePartida.ROTA) {
-      return "O evento opcional so pode ser visitado durante uma rota.";
+      return "O evento opcional só pode ser visitado durante uma rota.";
     }
     if (escolha == null) {
-      return "Escolha uma opcao para o evento da rota.";
+      return "Escolha uma opção para o evento da rota.";
     }
 
     Rota rota = partida.getRotaAtual();
     if (!rota.eventoOpcionalDisponivel()) {
-      return "O evento opcional desta rota ja foi utilizado.";
+      return "O evento opcional desta rota já foi utilizado.";
     }
 
     Jogador jogador = partida.getJogador();
@@ -225,35 +225,35 @@ public final class ControladorPartida {
       case SUPRIMENTOS:
         Item superPocao = itens.get(CatalogoJogo.ID_SUPER_POCAO);
         if (superPocao == null) {
-          throw new IllegalStateException("Item de Super Pocao nao encontrado no catalogo.");
+          throw new IllegalStateException("Item de Super Poção não encontrado no catálogo.");
         }
         if (!jogador.getMochila().adicionar(superPocao, 1)) {
-          return "A mochila esta cheia; o evento nao foi consumido.";
+          return "A mochila está cheia; o evento não foi consumido.";
         }
         rota.registrarEventoOpcional();
-        return "Suprimentos: uma Super Pocao foi adicionada a mochila.";
+        return "Suprimentos: uma Super Poção foi adicionada à mochila.";
       default:
-        return "Escolha uma opcao valida para o evento da rota.";
+        return "Escolha uma opção válida para o evento da rota.";
     }
   }
 
   private String adicionarPocaoComoConversao(String nomePokemon) {
     Item pocao = itens.get(CatalogoJogo.ID_POCAO);
     if (pocao != null && partida.getJogador().getMochila().adicionar(pocao, 1)) {
-      return "Equipe e reserva cheias. " + nomePokemon + " foi convertido em uma Pocao.";
+      return "Equipe e reserva cheias. " + nomePokemon + " foi convertido em uma Poção.";
     }
-    return "Equipe, reserva e mochila cheias. " + nomePokemon + " nao foi recebido.";
+    return "Equipe, reserva e mochila cheias. " + nomePokemon + " não foi recebido.";
   }
 
   public String usarGiroBonus() {
     if (partida == null) {
-      return "Inicie uma partida antes de usar a Pokebola Dourada.";
+      return "Inicie uma partida antes de usar a Pokébola Dourada.";
     }
     if (!partida.podeContinuar()) {
       return "A partida terminou. Inicie uma nova para continuar jogando.";
     }
     if (partida.getFase() != FasePartida.ROTA) {
-      return "A Pokebola Dourada so pode ser usada durante a fase de rota.";
+      return "A Pokébola Dourada só pode ser usada durante a fase de rota.";
     }
 
     ResultadoUsoItem resultado =
@@ -282,25 +282,25 @@ public final class ControladorPartida {
   }
 
   public void moverParaEquipe(String idPokemon) {
-    validarReorganizacaoEquipe("mover um Pokemon para a equipe");
+    validarReorganizacaoEquipe("mover um Pokémon para a equipe");
     if (partida
             .getJogador()
             .getReserva()
             .transferir(idPokemon, partida.getJogador().getEquipe())
         == null) {
-      throw new IllegalStateException("Nao foi possivel mover o Pokemon para a equipe.");
+      throw new IllegalStateException("Não foi possível mover o Pokémon para a equipe.");
     }
   }
 
   public void moverParaReserva(String idPokemon) {
-    validarReorganizacaoEquipe("mover um Pokemon para a reserva");
+    validarReorganizacaoEquipe("mover um Pokémon para a reserva");
     Equipe equipe = partida.getJogador().getEquipe();
     Pokemon alvo = equipe.obterPorId(idPokemon);
     if (alvo != null && alvo.estaApto() && equipe.contarAptos() <= 1) {
-      throw new IllegalStateException("A equipe precisa manter ao menos um Pokemon apto.");
+      throw new IllegalStateException("A equipe precisa manter ao menos um Pokémon apto.");
     }
     if (equipe.transferir(idPokemon, partida.getJogador().getReserva()) == null) {
-      throw new IllegalStateException("Nao foi possivel mover o Pokemon para a reserva.");
+      throw new IllegalStateException("Não foi possível mover o Pokémon para a reserva.");
     }
   }
 
@@ -313,7 +313,7 @@ public final class ControladorPartida {
     }
     if (partida.getFase() != FasePartida.ROTA && partida.getFase() != FasePartida.ORGANIZACAO) {
       throw new IllegalStateException(
-          "So e possivel " + acao + " durante a rota ou organizacao.");
+          "Só é possível " + acao + " durante a rota ou organização.");
     }
   }
 
@@ -364,7 +364,7 @@ public final class ControladorPartida {
           partida.iniciarOrganizacao();
         } else if (partida.getFase() != FasePartida.ORGANIZACAO) {
           throw new IllegalStateException(
-              "Não é possível ir para ORGANIZACAO a partir da fase " + partida.getFase() + ".");
+              "Não é possível ir para ORGANIZAÇÃO a partir da fase " + partida.getFase() + ".");
         }
         break;
       case BATALHA:
